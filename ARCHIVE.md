@@ -951,3 +951,7 @@ Ena naith, elun soraa...
 ### Seuil v0.5 qualifiée (2026-12-31 14:42 CET)
 
 Briefing lecture seule intégré, commande brief. Exécution répertoire propre : 112 lignes conformes, code de retour 0, 55 anciennes + 57 nouvelles, cinq blocs exacts.
+
+### Briefing réel v0.5 (2026-12-31 14:44 CET)
+
+Sur journal v0.4 réel : valid, completed, 5 événements, preuve recorded proof_valid et current proof_valid.
