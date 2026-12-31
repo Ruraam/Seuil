@@ -217,3 +217,39 @@ line: resumed_v03["snapshot"]["journal"] {
 # 37. v0.2 data stays v0.2 under version dispatch.
 v02_dispatch=parse_journal_dispatch(valid_data)
 >v02_dispatch["status"]
+
+# v0.4 atomic publication scenarios
+v04_path="seuil-v04-create.journal"
+v04_operation=new_operation_v03("v04-create","atomic create",[],proofs)
+v04_data=serialize_journal_v03(v04_operation)
+>atomic_replace_if_hash(v04_path,"absent",v04_data)
+>parse_journal_v03(read(v04_path))["status"]
+>split(read(v04_path),"\n")[0][0..8]
+v04_base=sha256(read(v04_path))
+v04_first=copy(v04_operation)
+v04_first["journal"]=copy(v04_operation["journal"])
+append(v04_first["journal"],{"kind":"started","from":"planned","to":"running","detail":"writer one","evidence":none,"actor":"writer-one"})
+v04_second=copy(v04_operation)
+v04_second["journal"]=copy(v04_operation["journal"])
+append(v04_second["journal"],{"kind":"started","from":"planned","to":"running","detail":"writer two","evidence":none,"actor":"writer-two"})
+v04_first_data=serialize_journal_v03(v04_first)
+v04_second_data=serialize_journal_v03(v04_second)
+>atomic_replace_if_hash(v04_path,v04_base,v04_first_data)
+>atomic_replace_if_hash(v04_path,v04_base,v04_second_data)
+>parse_journal_v03(read(v04_path))["state"]
+>parse_journal_v03(read(v04_path))["status"]
+>parse_journal_v03(read(v04_path))["state"]
+>read(v04_path)==v04_first_data
+v04_orphan_path="seuil-v04-orphan.journal"
+v04_orphan_name=".seuil-v04-orphan.journal.zyq-tmp-orphan"
+write(v04_orphan_name,"incomplete temporary data")
+>atomic_replace_if_hash(v04_orphan_path,"absent",v04_data)
+>exists(v04_orphan_name)
+>parse_journal_v03(read(v04_orphan_path))["status"]
+v04_old=read(v04_path)
+>atomic_replace_if_hash(v04_path,sha256("not the current journal"),v04_second_data)
+>read(v04_path)==v04_old
+>parse_journal_v03(read(v04_path))["status"]
+>parse_journal_v02(valid_data)["status"]
+>parse_journal_dispatch(read(v04_path))["status"]
+>split(read(v04_path),"\n")[0][0..8]

@@ -345,82 +345,24 @@ parse_journal(data)={
 # v0.2 PERSISTENCE
 # ============================================================
 
-load_persistent_v02(path)={
-    if not exists(path) { return action_result("invalid","unknown","inspect_only","journal_missing") }
-    return parse_journal_v02(read(path))
-}
 
-write_verified_v02(path,operation)={
-    data=serialize_journal(operation)
-    if data==none { return action_result("invalid","unknown","inspect_only","reserved_field_or_unserializable_steps") }
 
-    write(path,data)
-    readback=read(path)
-    if readback!=data { return action_result("recovery_required","unknown","inspect_only","write_readback_mismatch") }
 
-    checked=parse_journal_v02(readback)
-    if checked["status"]!="valid" {
-        return action_result(checked["status"],checked["state"],"inspect_only","readback_validation_failed")
-    }
-    return action_result("valid",checked["state"],checked["next_action"],"write_verified")
-}
 
 # Backward-compatible API aliases used by the v0.2 scenarios.
-write_verified(path,operation)={
-    return write_verified_v02(path,operation)
-}
 
-load_persistent(path)={
-    return load_persistent_v02(path)
-}
 
-create_persistent(path,id,description)={
-    if exists(path) { return action_result("refused","unknown","inspect_only","target_already_exists_never_overwritten") }
-    return write_verified_v02(path,new_operation(id,description,[]))
-}
 
-persistent_move(path,kind,target,detail,evidence,actor)={
-    loaded=load_persistent_v02(path)
-    if loaded["status"]!="valid" {
-        return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"])
-    }
 
-    moved=move(loaded["operation"],kind,target,detail,evidence,actor)
-    if not moved["ok"] {
-        return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"])
-    }
-    return write_verified_v02(path,moved["snapshot"])
-}
 
-persistent_evidence(path,reference,observation,actor)={
-    loaded=load_persistent_v02(path)
-    if loaded["status"]!="valid" {
-        return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"])
-    }
 
-    moved=record_evidence(loaded["operation"],reference,observation,actor)
-    if not moved["ok"] {
-        return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"])
-    }
-    return write_verified_v02(path,moved["snapshot"])
-}
 
-persistent_verify(path,reference,actor)={
-    loaded=load_persistent_v02(path)
-    if loaded["status"]!="valid" {
-        return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"])
-    }
 
-    moved=verify(loaded["operation"],reference,actor)
-    if not moved["ok"] {
-        return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"])
-    }
-    return write_verified_v02(path,moved["snapshot"])
-}
 
-inspect_persistent(path)={
-    return load_persistent_v02(path)
-}
+
+
+
+
 
 # ============================================================
 # v0.3 — IMMUTABLE FILE PROOF CONTRACT
@@ -684,33 +626,11 @@ parse_journal_dispatch(data)={
     return action_result("invalid","unknown","inspect_only","unsupported_journal_version")
 }
 
-load_persistent_v03(path)={
-    if not exists(path) { return action_result("invalid","unknown","inspect_only","journal_missing") }
-    return parse_journal_v03(read(path))
-}
 
-write_verified_v03(path,operation)={
-    data=serialize_journal_v03(operation)
-    if data==none { return action_result("invalid","unknown","inspect_only","v03_serialization_refused") }
 
-    write(path,data)
-    readback=read(path)
-    if readback!=data { return action_result("recovery_required","unknown","inspect_only","write_readback_mismatch") }
 
-    checked=parse_journal_v03(readback)
-    if checked["status"]!="valid" {
-        return action_result(checked["status"],checked["state"],"inspect_only","v03_readback_validation_failed")
-    }
-    return action_result("valid",checked["state"],checked["next_action"],"write_verified")
-}
 
-create_persistent_v03(path,id,description,proofs)={
-    if exists(path) { return action_result("refused","unknown","inspect_only","target_already_exists_never_overwritten") }
-    if not proofs_contract_ok(proofs) {
-        return action_result("refused","unknown","inspect_only","invalid_immutable_proof_contract")
-    }
-    return write_verified_v03(path,new_operation_v03(id,description,[],proofs))
-}
+
 
 v03_append_event(operation,kind,target,detail,evidence,actor)={
     check=audit_v03(operation)
@@ -868,47 +788,125 @@ resume_v03(operation,actor)={
     return record_file_proofs_v03(operation,actor)
 }
 
-persistent_v03(path,action,actor)={
-    loaded=load_persistent_v03(path)
-    if loaded["status"]!="valid" {
-        return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"])
-    }
 
+
+# v0.4 atomic publication, format unchanged
+load_v02_with_base(path)={
+    if not exists(path) { return action_result("invalid","unknown","inspect_only","journal_missing") }
+    raw=read(path)
+    checked=parse_journal_v02(raw)
+    if checked["status"]!="valid" { return checked }
+    return {"status":"valid","state":checked["state"],"next_action":checked["next_action"],"reason":checked["reason"],"operation":checked["operation"],"base_hash":sha256(raw)}
+}
+load_v03_with_base(path)={
+    if not exists(path) { return action_result("invalid","unknown","inspect_only","journal_missing") }
+    raw=read(path)
+    checked=parse_journal_v03(raw)
+    if checked["status"]!="valid" { return checked }
+    return {"status":"valid","state":checked["state"],"next_action":checked["next_action"],"reason":checked["reason"],"operation":checked["operation"],"base_hash":sha256(raw)}
+}
+publish_v02(path,base_hash,data)={
+    result=atomic_replace_if_hash(path,base_hash,data)
+    if result=="conflict" {
+        current=read(path) ?? none
+        if current==none { return action_result("conflict","unknown","inspect_only","conflict_reread_unavailable_candidate_abandoned") }
+        checked=parse_journal_v02(current)
+        return action_result("conflict",checked["state"],"inspect_only","conflict_reloaded_no_automatic_merge")
+    }
+    current=read(path) ?? none
+    if current!=data { return action_result("recovery_required","unknown","inspect_only","readback_mismatch") }
+    checked=parse_journal_v02(current)
+    if checked["status"]!="valid" { return action_result("recovery_required",checked["state"],"inspect_only","readback_validation_failed") }
+    if result=="published_not_durable" { return action_result("recovery_required",checked["state"],"inspect_only","published_not_durable_readback_valid_durability_unknown") }
+    if result!="written" { return action_result("recovery_required","unknown","inspect_only","unknown_atomic_publication_result") }
+    return action_result("valid",checked["state"],checked["next_action"],"atomic_publication_verified")
+}
+publish_v03(path,base_hash,data)={
+    result=atomic_replace_if_hash(path,base_hash,data)
+    if result=="conflict" {
+        current=read(path) ?? none
+        if current==none { return action_result("conflict","unknown","inspect_only","conflict_reread_unavailable_candidate_abandoned") }
+        checked=parse_journal_v03(current)
+        return action_result("conflict",checked["state"],"inspect_only","conflict_reloaded_no_automatic_merge")
+    }
+    current=read(path) ?? none
+    if current!=data { return action_result("recovery_required","unknown","inspect_only","readback_mismatch") }
+    checked=parse_journal_v03(current)
+    if checked["status"]!="valid" { return action_result("recovery_required",checked["state"],"inspect_only","readback_validation_failed") }
+    if result=="published_not_durable" { return action_result("recovery_required",checked["state"],"inspect_only","published_not_durable_readback_valid_durability_unknown") }
+    if result!="written" { return action_result("recovery_required","unknown","inspect_only","unknown_atomic_publication_result") }
+    return action_result("valid",checked["state"],checked["next_action"],"atomic_publication_verified")
+}
+write_verified_v02(path,operation)={
+    if exists(path) { return action_result("conflict","unknown","inspect_only","existing_target_requires_base_digest") }
+    data=serialize_journal(operation)
+    if data==none { return action_result("invalid","unknown","inspect_only","reserved_field_or_unserializable_steps") }
+    return publish_v02(path,"absent",data)
+}
+write_verified(path,operation)={ return write_verified_v02(path,operation) }
+write_verified_v03(path,operation)={
+    if exists(path) { return action_result("conflict","unknown","inspect_only","existing_target_requires_base_digest") }
+    data=serialize_journal_v03(operation)
+    if data==none { return action_result("invalid","unknown","inspect_only","v03_serialization_refused") }
+    return publish_v03(path,"absent",data)
+}
+load_persistent_v02(path)={
+    if not exists(path) { return action_result("invalid","unknown","inspect_only","journal_missing") }
+    return parse_journal_v02(read(path))
+}
+load_persistent_v03(path)={
+    if not exists(path) { return action_result("invalid","unknown","inspect_only","journal_missing") }
+    return parse_journal_v03(read(path))
+}
+load_persistent(path)={ return load_persistent_v02(path) }
+create_persistent(path,id,description)={
+    if exists(path) { return action_result("refused","unknown","inspect_only","target_already_exists_never_overwritten") }
+    data=serialize_journal(new_operation(id,description,[]))
+    if data==none { return action_result("invalid","unknown","inspect_only","serialization_refused") }
+    return publish_v02(path,"absent",data)
+}
+create_persistent_v03(path,id,description,proofs)={
+    if exists(path) { return action_result("refused","unknown","inspect_only","target_already_exists_never_overwritten") }
+    if not proofs_contract_ok(proofs) { return action_result("refused","unknown","inspect_only","invalid_immutable_proof_contract") }
+    data=serialize_journal_v03(new_operation_v03(id,description,[],proofs))
+    if data==none { return action_result("invalid","unknown","inspect_only","v03_serialization_refused") }
+    return publish_v03(path,"absent",data)
+}
+persistent_move(path,kind,target,detail,evidence,actor)={
+    loaded=load_v02_with_base(path)
+    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    moved=move(loaded["operation"],kind,target,detail,evidence,actor)
+    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    return publish_v02(path,loaded["base_hash"],serialize_journal(moved["snapshot"]))
+}
+persistent_evidence(path,reference,observation,actor)={
+    loaded=load_v02_with_base(path)
+    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    moved=record_evidence(loaded["operation"],reference,observation,actor)
+    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    return publish_v02(path,loaded["base_hash"],serialize_journal(moved["snapshot"]))
+}
+persistent_verify(path,reference,actor)={
+    loaded=load_v02_with_base(path)
+    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    moved=verify(loaded["operation"],reference,actor)
+    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    return publish_v02(path,loaded["base_hash"],serialize_journal(moved["snapshot"]))
+}
+inspect_persistent(path)={ return load_persistent_v02(path) }
+persistent_v03(path,action,actor)={
+    loaded=load_v03_with_base(path)
+    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
     operation=loaded["operation"]
     moved=failure("unknown_action",loaded["state"])
-
     if action=="start" { moved=start_v03(operation,actor) }
     if action=="interrupt" { moved=interrupt_v03(operation,actor) }
     if action=="request-verification" { moved=request_verification_v03(operation,actor) }
-
-    if action=="register-proofs" {
-        registered=register_proofs_v03(operation,actor)
-        if registered["ok"] {
-            return write_verified_v03(path,registered["snapshot"])
-        }
-        return action_result("refused",loaded["state"],"inspect_only",registered["error"])
-    }
-
-    if action=="complete" {
-        completed=complete_v03(operation,actor)
-        if completed["ok"] or ("snapshot" in completed) {
-            return write_verified_v03(path,completed["snapshot"])
-        }
-        return action_result("refused",loaded["state"],"inspect_only",completed["error"])
-    }
-
-    if action=="resume" {
-        resumed=resume_v03(operation,actor)
-        if resumed["ok"] {
-            return write_verified_v03(path,resumed["snapshot"])
-        }
-        return action_result("refused",loaded["state"],"inspect_only",resumed["error"])
-    }
-
-    if not moved["ok"] {
-        return action_result("refused",loaded["state"],"inspect_only",moved["error"])
-    }
-    return write_verified_v03(path,moved["snapshot"])
+    if action=="register-proofs" { moved=register_proofs_v03(operation,actor) }
+    if action=="complete" { moved=complete_v03(operation,actor) }
+    if action=="resume" { moved=resume_v03(operation,actor) }
+    if not moved["ok"] and not ("snapshot" in moved) { return action_result("refused",loaded["state"],"inspect_only",moved["error"]) }
+    return publish_v03(path,loaded["base_hash"],serialize_journal_v03(moved["snapshot"]))
 }
 
 # ============================================================

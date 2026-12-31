@@ -905,3 +905,7 @@ Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec no
 
 Ena naith, elun soraa...
 ```
+
+### Seuil v0.4 qualifiée (2026-12-31 14:35 CET)
+
+Couche de remplacement ChatGPT recomposée par Muse dans les fichiers complets, correction create refused préservée. Exécution répertoire propre capacité fs.atomic_write : 55 lignes conformes, code de retour 0, 37 anciennes + 18 nouvelles. Sa liste attendue en comptait 17, un valid omis.
