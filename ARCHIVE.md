@@ -599,3 +599,13 @@ Contraintes inchangées : constructions ancrées dans la spec normative et les e
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 13:11 CET — Proposition sha256 ZYQ transmise, vérification Muse
+
+Base main 5ce0a2b vérifiée identique au clone local ; découverte : main contient déjà from_json/to_json phase 2B, spec v1 consultée incomplète. Diff proposé : sha256.rs FIPS 180-4 zéro dépendance, enregistrement zyq-std, contrat B6 specs 2b EN/FR, 5 vecteurs NIST. Message complet transmis par Rom, conservé dans la conversation.
+
+### Vérification Muse par application locale du diff
+
+Diff appliqué dans le clone local /tmp/Zyq-build, tests d'empreintes en une ligne. `cargo test --workspace` : tous les tests verts, dont les 5 vecteurs NIST. Binaire : sha256("") et sha256("abc") conformes NIST, sha256(123) rejeté E_TYPE. Reste à intégrer proprement au dépôt ZYQ avec specs B6, clippy, fmt et CI verte avant qualification officielle.
