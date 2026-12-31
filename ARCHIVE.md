@@ -729,3 +729,7 @@ Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec no
 
 Ena naith, elun soraa...
 ```
+
+### sha256_file en flux, vérification Muse (2026-12-31 13:59 CET)
+
+Diff ChatGPT appliqué localement : Host::open_file défaut refus, E_NOT_FOUND, Engine::host_open_file fs.read, CliHost File direct, capability sha256_file, digest_reader tampon 8192, expand. Workspace entier vert, clippy propre, sha256_file abc conforme, absent E_NOT_FOUND, sans capacité E_CAPABILITY. Poussé branche feat/sha256-file commit 840c2b4, CI à vérifier, fusion sur GO distinct.
