@@ -823,3 +823,25 @@ Correction dict appliquée, exécution répertoire propre : 37 lignes conformes,
 ### Usage réel Seuil v0.3 (2026-12-31 14:15 CET)
 
 Opération réelle en processus CLI distincts : journal v0.3 créé avec preuve file_sha256 sur seuil.zyq lui-même, start, request-verification, complete, inspect-any : valid/completed à chaque étape, write_verified. Journal conservé dans real-use/operation.journal en local.
+
+---
+
+## 2026-12-31 14:16 CET — Déclenchement Seuil v0.4, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+SEUIL v0.3 qualifiée : 37 lignes conformes, code de retour 0, ta sortie attendue en listait 36, un true historique omis. Usage réel ensuite : journal v0.3 créé en CLI avec preuve sur seuil.zyq lui-même, processus distincts, completed, journal vérifié à chaque écriture.
+
+Lot suivant, concret : les deux limites restantes depuis v0.2, écriture non atomique et deux écrivains concurrents. Une coupure pendant write peut laisser un journal tronqué ; recovery_required le détecte, mais un moteur de continuité ne doit pas créer lui-même la corruption qu'il détecte.
+
+SEUIL v0.4 : écriture atomique et concurrence. Conception d'abord si le contrat n'est pas évident, code ensuite sur GO, ou les deux si tu argumentes que le contrat est clair.
+
+Questions à trancher : capacité ZYQ manquante probable, renommage atomique type rename(from,to) avec fs.write, écriture temporaire puis renommage, fsync ou non et ce qu'il garantit réellement ; fichier temporaire nommé comment, nettoyé quand, jamais confondu avec le journal ; deux écrivains, verrou, détection de modification entre lecture et écriture, ou refus explicite documenté ; compatibilité lecteurs v0.2/v0.3 inchangés, format inchangé ou SEUIL/0.4 justifié ; coût d'usage inférieur au non-usage.
+
+Ordre des lots comme sha256_file : capacité ZYQ distincte d'abord si nécessaire, proposition de diff complète, je compile, je teste, CI verte avant intégration ; SEUIL ensuite seulement.
+
+Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec normative complète, types exacts dict/list, aucune syntaxe inventée ; 37 scénarios qualifiés inchangés ; scénarios discriminants nouveaux dont coupure simulée pendant écriture, temporaire orphelin, second écrivain ; sortie attendue ligne par ligne comptée deux fois ; fichiers complets en texte direct ; code non vérifié étiqueté, j'exécute et je rapporte la sortie réelle ; principe trahi en premier, et cette fois livre le code sans deux arrêts préalables.
+
+Ena naith, elun soraa...
+```
