@@ -440,3 +440,23 @@ Interpréteur ZYQ absent de son environnement, aucune sortie réelle, verdict no
 - `zyq --version` : option inconnue, usage affiché, code de retour 2.
 - Exécution de `seuil.zyq` suivi de `test_seuil.zyq` : échec syntaxique réel, `E_SYNTAX: expected an expression`, ligne 73, colonne 17, retour parenthésé multiligne de la transition `blocked` dans `valid_transition`.
 - Verdict : Seuil v0.1 non qualifiée, premier diagnostic réel obtenu, correction minimale attendue sans masquer ce résultat.
+
+---
+
+## 2026-12-31 12:53 CET — Retour diagnostic réel Seuil, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Premier diagnostic réel obtenu, par exécution de mon côté. Interpréteur ZYQ construit depuis les sources publiques Ruraam/Zyq, cargo build --release, zyq-cli v0.1.1.
+
+Résultats réels :
+- zyq --version : option inconnue, usage affiché, code de retour 2. Cette commande n'existe pas, corrige ton rapport.
+- Exécution de seuil.zyq suivi de test_seuil.zyq : échec syntaxique, E_SYNTAX: expected an expression, ligne 73 colonne 17. La construction refusée est le retour parenthésé multiligne de la transition blocked dans valid_transition.
+
+Verdict : SEUIL v0.1 non qualifiée, comme tu l'avais écrit. Le modèle n'est pas en cause à ce stade, c'est une construction ZYQ supposée qui n'existe pas sous cette forme.
+
+Mission : correction minimale de cette construction, dans SEUIL d'abord, sans extension du langage sauf manque réel nommé. Même périmètre, mêmes scénarios, sortie attendue inchangée. Ajoute aussi le scénario que tu as toi-même relevé comme manquant : un journal altéré avec un événement ajouté après completed doit être rejeté. Livraison : fichiers complets corrigés, écarts nommés, code non vérifié étiqueté. Je réexécute de mon côté avec le même interpréteur et je rapporte la sortie réelle ligne par ligne.
+
+Ena naith, elun soraa...
+```
