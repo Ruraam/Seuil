@@ -661,3 +661,21 @@ Aucune extension ZYQ nécessaire, primitives attestées, limite import source co
 27 lignes attendues, 26 conformes. Écart ligne 19 : `valid` au lieu de `recovery_required` pour le journal tronqué. Cause : la tranche `valid_data[0..len(valid_data)-1]` est inclusive en ZYQ, le fichier tronqué est identique à l'original, 339 octets des deux côtés. Le parseur n'est pas en cause, la fixture de test ne tronque rien.
 
 Test deux processus distincts conforme : create, start, resume par invocation distincte donnent valid/running/inspect_before_resume/journal_verified.
+
+---
+
+## 2026-12-31 13:49 CET — Retour diagnostic Seuil v0.2, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Exécution réelle de SEUIL v0.2, zyq-cli construit depuis main avec sha256, capacités args,fs.read,fs.write.
+
+Résultat : 26 lignes sur 27 conformes. Test deux processus distincts conforme : create, start, puis resume par invocation distincte donnent valid, running, inspect_before_resume, journal_verified.
+
+Écart unique, ligne 19 : valid au lieu de recovery_required pour le journal tronqué. Cause établie : ta fixture valid_data[0..len(valid_data)-1] ne tronque rien, la tranche est inclusive en ZYQ, le fichier dit tronqué est identique à l'original, 339 octets des deux côtés. Le parseur n'est pas en cause, le test est faux.
+
+Mission : correction minimale de la fixture pour tronquer réellement, une ligne, aucun autre changement de périmètre, 27 lignes attendues inchangées, code non vérifié étiqueté. Je réexécute dans un répertoire propre, fixtures régénérées, et je rapporte la sortie réelle.
+
+Ena naith, elun soraa...
+```
