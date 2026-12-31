@@ -889,3 +889,19 @@ Ena naith, elun soraa...
 ### atomic_replace_if_hash vérification Muse (2026-12-31 14:28 CET)
 
 Diff appliqué, MSRV 1.89.0, workspace entier vert dont 7 tests atomiques nouveaux, concurrence deux processus un written un conflict. Clippy 1.99 signale 9 lints préexistants hors lot. Poussé branche feat/atomic-replace commit 686d0b6, CI à vérifier, fusion sur GO distinct.
+
+---
+
+## 2026-12-31 14:31 CET — Retour atomic qualifié GO Seuil v0.4, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Lot 1 clos. Ton diff atomic_replace_if_hash a été appliqué, vérifié et intégré : workspace entier vert, 7 tests atomiques nouveaux dont deux processus concurrents un written un conflict, MSRV 1.89.0, fusionné dans main de Ruraam/Zyq, README mis à jour. Réserve honnête : clippy 1.99 signale 9 lints préexistants hors lot.
+
+GO lot 2 : SEUIL v0.4, protocole de publication atomique, format SEUIL/0.3 conservé, lecteurs v0.2/v0.3 inchangés. Toute publication persistante passe par atomic_replace_if_hash avec empreinte de base, conflict égale abandon et relecture, jamais de fusion automatique, published_not_durable égale relecture et validation, temporaire orphelin ignoré.
+
+Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec normative complète, types exacts dict/list, aucune syntaxe inventée ; 37 scénarios qualifiés inchangés ; scénarios discriminants de ta conception dont second écrivain conflict, temporaire orphelin, ancien journal intact avant publication ; sortie attendue ligne par ligne comptée deux fois ; fichiers complets en texte direct ; code non vérifié étiqueté, j'exécute avec zyq-cli depuis main capacité fs.atomic_write et je rapporte la sortie réelle ; principe trahi en premier, code dans cette réponse sans arrêt préalable.
+
+Ena naith, elun soraa...
+```
