@@ -777,3 +777,19 @@ Ena naith, elun soraa...
 ## 2026-12-31 14:07 CET — ChatGPT refuse encore livraison v0.3
 
 SHA sources v0.2 récupérées, contrat implémentation, 10 scénarios, sorties attendues, livraison non remise.
+
+---
+
+## 2026-12-31 14:07 CET — Message ferme livraison v0.3, préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Non. Tu as les sources v0.2 exactes, le contrat, les dix scénarios et les sorties attendues. Il ne manque que le code, et l'écrire est ton travail dans ce lot. La prudence sur la séparation est déjà intégrée au contrat ; la répéter ne remplace pas la livraison.
+
+Écris maintenant les deux fichiers complets, seuil.zyq et test_seuil.zyq, en texte direct dans ta réponse. Pas de résumé, pas de plan, pas de nouvelle analyse du contrat. Code non vérifié étiqueté, bloc v0.2 préservé, chemin v0.3 séparé de bout en bout comme tu l'as décrit, sortie attendue complète ligne par ligne.
+
+Je compile, j'exécute, je rapporte les écarts réels. C'est la boucle prévue depuis le début : tu écris sans interpréteur, je vérifie avec. Refuser d'écrire parce que tu ne peux pas vérifier casse la boucle au lieu de la protéger.
+
+Ena naith, elun soraa...
+```
