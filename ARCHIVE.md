@@ -705,3 +705,9 @@ Contraintes : ZYQ uniquement, constructions ancrées dans la spec normative comp
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 13:54 CET — ChatGPT, conception Seuil v0.3 preuves vérifiables
+
+Deux catégories strictement séparées declared/file_sha256, empreinte attendue déclarée avant action jamais adoptée depuis observation, trois vérifications enregistrement/achèvement/reprise, échecs journalisés proof_missing/unreadable/mismatch/valid, completed = preuves conformes à la dernière vérification d'achèvement, proof_drift à la reprise sans réécrire historique, format SEUIL/0.3 lecteur v0.2 conservé sans promotion rétroactive, aucune capacité ZYQ manquante, fichiers uniquement recommandé. Message complet transmis par Rom, conservé dans la conversation.
