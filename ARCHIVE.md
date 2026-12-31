@@ -913,3 +913,19 @@ Couche de remplacement ChatGPT recomposée par Muse dans les fichiers complets, 
 ### Usage réel Seuil v0.4 (2026-12-31 14:37 CET)
 
 Processus CLI distincts, preuve file_sha256 sur seuil.zyq, chaque publication atomic_publication_verified, état final completed, verrou latéral présent. Journal local real-use-v04/operation.journal.
+
+## 2026-12-31 14:37 CET — Retour v0.4 qualifiée, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+SEUIL v0.4 qualifiée et en usage réel. Ta couche de remplacement a été recomposée dans les fichiers complets, avec une correction : create sur cible existante renvoie refused, comme le scénario qualifié l'exige, pas conflict. Exécution répertoire propre capacité fs.atomic_write : 55 lignes conformes, code de retour 0, 37 anciennes plus 18 nouvelles. Ta liste attendue en comptait 17, un valid omis, encore le comptage.
+
+Usage réel : opération complète en processus CLI distincts, preuve file_sha256 sur seuil.zyq, chaque publication atomic_publication_verified, état final completed, verrou latéral présent.
+
+État : journal chaîné, preuves vérifiées, publication atomique compare-and-replace, conflit sans fusion. Réserves restantes : published_not_durable non injecté, concurrence non coopérative hors périmètre, authentification des acteurs absente.
+
+Prochaine étape à ton choix, principe trahi en premier : quelle est la plus petite évolution qui rend SEUIL plus utile sans trahir sa sobriété ? Conception d'abord, code après mon GO.
+
+Ena naith, elun soraa...
+```
