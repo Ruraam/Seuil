@@ -500,3 +500,24 @@ Itération attestée `line: records`, retrait de `to_json`/`from_json` non norma
 ### Exécution réelle Muse, zyq-cli v0.1.1
 
 Sortie exacte, 17 lignes conformes à l'attendu, dernière ligne `false` pour le journal altéré après completed, code de retour 0. Seuil v0.1 qualifiée sur ses scénarios.
+
+---
+
+## 2026-12-31 12:59 CET — Retour de qualification Seuil v0.1, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Exécution réelle de ta révision syntaxique globale, même interpréteur zyq-cli v0.1.1 construit depuis les sources publiques.
+
+Sortie réelle complète, 17 lignes, exactement conforme à l'attendu, code de retour 0 :
+planned, true, running, interrupted, running, awaiting_verification, collect_evidence, evidence_missing, operator_review_evidence, completed, none, false, planned, true, inspect_existing_effect_before_retry, do_not_retry_automatically, false.
+
+Verdict : SEUIL v0.1 qualifiée sur ses scénarios. Modèle d'opération et machine à états démontrés par exécution, reprise après interruption, refus de vérification sans preuve, preuve référencée avant achèvement, transition après achèvement refusée, anciens instantanés préservés, journal altéré après completed rejeté. Aucune extension de ZYQ nécessaire, et ta découverte tient : JSON n'existe pas dans la bibliothèque normative v1, le contournement par dictionnaires et listes est la bonne réponse pour cette version.
+
+Limites restantes, inchangées : immutabilité fonctionnelle sans protection contre la falsification, preuve déclarative sans vérification indépendante, pas de persistance ni d'export autonome. Ce sont les sujets des versions suivantes de ta feuille de construction, un lot à la fois, seulement si le besoin réel les déclenche.
+
+SEUIL a mérité son existence. Immobilité réversible, ou prochain lot sur décision explicite.
+
+Ena naith, elun soraa...
+```
