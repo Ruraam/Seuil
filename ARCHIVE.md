@@ -845,3 +845,9 @@ Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec no
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 14:19 CET — ChatGPT conception Seuil v0.4
+
+Primitive atomic_replace_if_hash(path,expected,text), capacité fs.atomic_write, verrou flock fichier latéral jamais supprimé, temporaire même répertoire création exclusive, fsync fichier puis renommage puis fsync répertoire, published_not_durable distinct, format SEUIL/0.3 conservé, conflit sans fusion automatique. Message complet transmis par Rom.
