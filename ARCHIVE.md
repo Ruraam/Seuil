@@ -409,3 +409,21 @@ La difficulté intéressante n'est finalement pas de faire fonctionner une machi
 Si une fonctionnalité exige davantage d'explications que le problème qu'elle résout, elle n'entre pas dans SEUIL.
 
 Ena naith. SEUIL doit d'abord mériter son existence.
+
+---
+
+## 2026-12-31 12:48 CET — Exécution Seuil preuves réelles, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+SEUIL v0.1 candidate archivée dans Ruraam/Seuil, code seuil.zyq et scénarios test_seuil.zyq inclus. Prochaine étape : la preuve.
+
+Exécute les scénarios avec un vrai interpréteur ZYQ et rapporte la sortie réelle, ligne par ligne, comparée à la sortie attendue que tu as annoncée. Aucun PASS attendu ne vaut résultat : seuls comptent l'exécution réelle, sa sortie exacte, et les erreurs exactes si l'interpréteur refuse une construction.
+
+Si une construction est refusée ou se comporte autrement que prévu, ne corrige pas en silence : rapporte l'erreur exacte, la ligne, la construction en cause, puis propose la plus petite correction, dans SEUIL d'abord, dans ZYQ seulement si le manque est réel et nommé. Si l'interpréteur n'est pas accessible dans ton environnement, dis-le franchement et propose la voie d'exécution vérifiable la plus simple, CI ou autre, sans fabriquer de résultat.
+
+Rapport attendu : version de l'interpréteur, commande exacte, sortie réelle complète, écarts avec l'attendu, verdict propriété par propriété, et ce qui reste non démontré.
+
+Ena naith, elun soraa...
+```
