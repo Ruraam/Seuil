@@ -286,3 +286,126 @@ Livraison : code ZYQ complet de la v0.1, tests ou scénarios de vérification, s
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 12:46 CET — Seuil v0.1 en ZYQ, livraison candidate transmise par Rom
+
+Code extrait dans `seuil.zyq` et `test_seuil.zyq` de ce dépôt. Message complet conservé ci-dessous.
+
+Réfléchi pendant 1m 7s
+
+Ena naith.
+
+SEUIL passe en ZYQ. Je conserve cette contrainte sans négociation : aucune syntaxe ZYQ ne sera inventée pour rendre le projet artificiellement complet.
+
+Je fixe également une distinction importante : un programme qui ressemble à du ZYQ n'est pas nécessairement un programme exécutable par l'interpréteur ZYQ.
+
+### Contrat de livraison SEUIL v0.1
+
+* Langage d'implémentation : ZYQ exclusivement.
+
+* Périmètre : modèle d'opération et machine à états.
+
+* Pas de Rust de substitution.
+
+* Pas de dépendance ajoutée sans justification.
+
+* Pas d'extension spéculative du langage.
+
+* Chaque capacité utilisée doit être rattachée à une syntaxe connue ou explicitement marquée comme non vérifiée.
+
+* Les tests doivent distinguer les propriétés démontrées de celles simplement attendues.
+
+Je connais déjà quelques constructions ZYQ attestées : déclarations, fonctions, conditions, boucles, listes, dictionnaires, affectations, pipelines et réductions. Je connais également les mécanismes de capacités explicites et de limitation du carburant (`--fuel`).
+
+En revanche, je ne considère pas encore comme établies les capacités de persistance, de sérialisation, de gestion d'erreurs structurées et d'interaction avec le système de fichiers nécessaires à SEUIL.
+
+### État réel des dépôts
+
+J'ai retrouvé le dépôt privé `Ruraam/Seuil` et lu ses deux documents fondateurs :
+
+* `README.md`, qui décrit la finalité du projet.
+
+* `ARCHIVE.md`, qui conserve la proposition initiale et ta contrainte ZYQ.
+
+J'ai également consulté la spécification normative de `Ruraam/Zyq`, notamment sa grammaire anglaise et française.
+
+Une découverte importante : ZYQ dispose déjà de dictionnaires, de fonctions, de fermetures, de collections mutables, de JSON natif, de lecture/écriture de fichiers et de gestion d'erreurs opérationnelles récupérables.
+
+Il est donc prématuré de demander une extension au langage.
+
+### Décision de conception
+
+Je vais traiter le journal et l'état courant comme deux objets conceptuellement distincts :
+
+* Le journal constitue l'historique des événements.
+
+* L'état courant est une projection reconstruite à partir de cet historique.
+
+* Une transition invalide ne produit aucun événement.
+
+* Une déclaration de réussite sans vérification ne produit jamais `Completed`.
+
+Une limite doit toutefois être explicitement testée : ZYQ possède des collections mutables. Une simple liste d'événements ne constitue donc pas, à elle seule, un journal physiquement immuable.
+
+### 1\. SEUIL v0.1 — implémentation proposée
+
+Code non vérifié à l'exécution
+
+Le choix central est de conserver l'opération sous forme d'une chaîne JSON autonome.
+
+Cela apporte trois propriétés :
+
+* Un instantané est une valeur immuable du point de vue de l'appelant.
+
+* Une transition retourne un nouvel instantané au lieu de modifier l'ancien.
+
+* Le journal est incorporé dans l'instantané, sans poignée mémoire externe.
+
+Chaque événement est lui-même une ligne JSON. Le journal est reconstruit par lecture séquentielle.
+
+Code dans `seuil.zyq`, scénarios dans `test_seuil.zyq`.
+
+### 3\. Sortie attendue
+
+```text
+planned
+true
+running
+interrupted
+running
+awaiting_verification
+collect_evidence
+evidence_missing
+operator_review_evidence
+completed
+none
+false
+planned
+true
+inspect_existing_effect_before_retry
+do_not_retry_automatically
+```
+
+Attendu, non exécuté. Aucun PASS n'est encore un résultat expérimental.
+
+### 4\. Limites rencontrées
+
+Erreurs structurées personnalisées : résultats ok/error. Persistance atomique hors périmètre. Immutabilité physique du journal : garantie limitée à l'API. Authentification des opérateurs : acteur déclaratif uniquement. Extensions ZYQ nécessaires : aucune pour cette v0.1.
+
+### 5\. Le principe trahi en premier
+
+L'événement ne peut pas être réécrit. Garantie d'immutabilité fonctionnelle, pas d'intégrité contre la falsification. Une preuve enregistrée est une référence accompagnée d'une observation déclarative ; `verify` représente une validation humaine, pas une vérification indépendante de la réalité extérieure.
+
+### 6\. État de livraison
+
+SEUIL v0.1 candidate, ZYQ, modèle et machine à états proposés, tests à exécuter, CI non déclenchée, dépôt distant Ruraam/Seuil, aucun commit de sa part sans GO Rom explicite.
+
+### Mon jugement
+
+La difficulté intéressante n'est finalement pas de faire fonctionner une machine à états. ZYQ sait exprimer ce modèle avec ses constructions existantes. La difficulté est de faire en sorte que SEUIL n'ajoute pas une nouvelle charge administrative à chaque opération qu'il prétend simplifier.
+
+Si une fonctionnalité exige davantage d'explications que le problème qu'elle résout, elle n'entre pas dans SEUIL.
+
+Ena naith. SEUIL doit d'abord mériter son existence.

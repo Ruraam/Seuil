@@ -1,0 +1,80 @@
+# SEUIL v0.1 verification scenarios
+# NOT RUNTIME VERIFIED
+
+step=make_step(
+    "backup",
+    "create backup",
+    "verify_before_retry",
+    ["backup_path"],
+    "backup exists and hash matches"
+)
+
+op=new_operation(
+    "op-1",
+    "software update",
+    [step]
+)
+
+# Initial state
+>state_of(op)
+
+# Start
+r1=start(op,"operator")
+>r1["ok"]
+
+running=r1["snapshot"]
+>state_of(running)
+
+# Interrupt
+r2=interrupt(running,"operator")
+interrupted=r2["snapshot"]
+>state_of(interrupted)
+
+# Resume
+r3=start(interrupted,"operator")
+running_again=r3["snapshot"]
+>state_of(running_again)
+
+# Request verification
+r4=request_verification(running_again,"operator")
+pending=r4["snapshot"]
+>state_of(pending)
+>next_action(pending)
+
+# Attempt verification without evidence
+r5=verify(pending,"backup-sha256","operator")
+>r5["error"]
+
+# Record evidence
+r6=record_evidence(
+    pending,
+    "backup-sha256",
+    "backup hash observed",
+    "operator"
+)
+
+with_evidence=r6["snapshot"]
+>next_action(with_evidence)
+
+# Verify
+r7=verify(
+    with_evidence,
+    "backup-sha256",
+    "operator"
+)
+
+completed=r7["snapshot"]
+>state_of(completed)
+>next_action(completed)
+
+# Reject invalid transition
+r8=start(completed,"operator")
+>r8["ok"]
+
+# Old snapshots remain unchanged
+>state_of(op)
+>audit(completed)["ok"]
+
+# Retry guidance
+>retry_advice("verify_before_retry")
+>retry_advice("never_retry_automatically")

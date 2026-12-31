@@ -1,0 +1,416 @@
+# SEUIL v0.1
+# Operation model and state machine
+#
+# ZYQ syntax based on the normative language specification.
+# NOT RUNTIME VERIFIED.
+
+# ------------------------------------------------------------
+# STEP MODEL
+# ------------------------------------------------------------
+
+make_step(id, action, retry_policy, requirements, expected_result)={
+    return {
+        "id":id,
+        "action":action,
+        "retry_policy":retry_policy,
+        "requirements":requirements,
+        "expected_result":expected_result
+    }
+}
+
+# ------------------------------------------------------------
+# OPERATION CREATION
+# ------------------------------------------------------------
+
+new_operation(id, description, steps)={
+    event=to_json({
+        "kind":"created",
+        "from":"none",
+        "to":"planned",
+        "detail":description,
+        "evidence":none,
+        "actor":"creator"
+    })
+
+    return to_json({
+        "id":id,
+        "description":description,
+        "steps":steps,
+        "journal":event
+    })
+}
+
+# ------------------------------------------------------------
+# TRANSITION RULES
+# ------------------------------------------------------------
+
+valid_transition(kind, source, target)={
+    if kind=="created" {
+        return source=="none" and target=="planned"
+    }
+
+    if kind=="started" {
+        return (source=="planned" or source=="interrupted") and target=="running"
+    }
+
+    if kind=="interrupted" {
+        return source=="running" and target=="interrupted"
+    }
+
+    if kind=="verification_requested" {
+        return source=="running" and target=="awaiting_verification"
+    }
+
+    if kind=="evidence" {
+        return source=="awaiting_verification" and target=="awaiting_verification"
+    }
+
+    if kind=="verified" {
+        return source=="awaiting_verification" and target=="completed"
+    }
+
+    if kind=="blocked" {
+        return (
+            source=="planned" or
+            source=="running" or
+            source=="interrupted" or
+            source=="awaiting_verification"
+        ) and target=="blocked"
+    }
+
+    return false
+}
+
+# ------------------------------------------------------------
+# JOURNAL AUDIT AND STATE RECONSTRUCTION
+# ------------------------------------------------------------
+
+audit(snapshot)={
+    operation=from_json(snapshot)
+    records=split(operation["journal"],"\n")
+
+    current="none"
+    valid=true
+    refs=[]
+    total=0
+
+    for line: records {
+        if len(line)>0 {
+            event=from_json(line)
+
+            if event["from"]!=current {
+                valid=false
+            }
+
+            if not valid_transition(
+                event["kind"],
+                event["from"],
+                event["to"]
+            ) {
+                valid=false
+            }
+
+            if event["kind"]=="evidence" {
+                if len(event["evidence"])==0 {
+                    valid=false
+                }
+
+                if event["evidence"] in refs {
+                    valid=false
+                }
+
+                if valid {
+                    append(refs,event["evidence"])
+                }
+            }
+
+            if event["kind"]=="verified" {
+                if not (event["evidence"] in refs) {
+                    valid=false
+                }
+            }
+
+            if valid {
+                current=event["to"]
+                total=total+1
+            }
+        }
+    }
+
+    if total==0 {
+        valid=false
+    }
+
+    return {
+        "ok":valid,
+        "state":current,
+        "event_count":total
+    }
+}
+
+state_of(snapshot)={
+    result=audit(snapshot)
+
+    if not result["ok"] {
+        return "invalid"
+    }
+
+    return result["state"]
+}
+
+# ------------------------------------------------------------
+# ERROR RESULT
+# ------------------------------------------------------------
+
+failure(code, state)={
+    return {
+        "ok":false,
+        "error":code,
+        "state":state
+    }
+}
+
+# ------------------------------------------------------------
+# APPEND-ONLY EVENT CREATION
+# ------------------------------------------------------------
+
+move(snapshot, kind, target, detail, evidence, actor)={
+    check=audit(snapshot)
+
+    if not check["ok"] {
+        return failure("invalid_journal","invalid")
+    }
+
+    current=check["state"]
+
+    if not valid_transition(kind,current,target) {
+        return failure("invalid_transition",current)
+    }
+
+    operation=from_json(snapshot)
+
+    event=to_json({
+        "kind":kind,
+        "from":current,
+        "to":target,
+        "detail":detail,
+        "evidence":evidence,
+        "actor":actor
+    })
+
+    operation["journal"]=concat(
+        operation["journal"],
+        concat("\n",event)
+    )
+
+    return {
+        "ok":true,
+        "state":target,
+        "snapshot":to_json(operation)
+    }
+}
+
+# ------------------------------------------------------------
+# PUBLIC STATE TRANSITIONS
+# ------------------------------------------------------------
+
+start(snapshot, actor)={
+    return move(
+        snapshot,
+        "started",
+        "running",
+        "operator-authorized start",
+        none,
+        actor
+    )
+}
+
+interrupt(snapshot, actor)={
+    return move(
+        snapshot,
+        "interrupted",
+        "interrupted",
+        "operation interrupted",
+        none,
+        actor
+    )
+}
+
+request_verification(snapshot, actor)={
+    return move(
+        snapshot,
+        "verification_requested",
+        "awaiting_verification",
+        "verification requested",
+        none,
+        actor
+    )
+}
+
+block(snapshot, reason, actor)={
+    return move(
+        snapshot,
+        "blocked",
+        "blocked",
+        reason,
+        none,
+        actor
+    )
+}
+
+# ------------------------------------------------------------
+# EVIDENCE
+# ------------------------------------------------------------
+
+has_evidence(snapshot, reference)={
+    operation=from_json(snapshot)
+    records=split(operation["journal"],"\n")
+    found=false
+
+    for line: records {
+        if len(line)>0 {
+            event=from_json(line)
+
+            if event["kind"]=="evidence" and
+               event["evidence"]==reference {
+                found=true
+            }
+        }
+    }
+
+    return found
+}
+
+record_evidence(snapshot, reference, observation, actor)={
+    check=audit(snapshot)
+
+    if not check["ok"] {
+        return failure("invalid_journal","invalid")
+    }
+
+    if check["state"]!="awaiting_verification" {
+        return failure("verification_not_requested",check["state"])
+    }
+
+    if len(reference)==0 {
+        return failure("empty_evidence_reference",check["state"])
+    }
+
+    if has_evidence(snapshot,reference) {
+        return failure("duplicate_evidence",check["state"])
+    }
+
+    return move(
+        snapshot,
+        "evidence",
+        "awaiting_verification",
+        observation,
+        reference,
+        actor
+    )
+}
+
+verify(snapshot, reference, actor)={
+    check=audit(snapshot)
+
+    if not check["ok"] {
+        return failure("invalid_journal","invalid")
+    }
+
+    if check["state"]!="awaiting_verification" {
+        return failure("verification_not_pending",check["state"])
+    }
+
+    if not has_evidence(snapshot,reference) {
+        return failure("evidence_missing",check["state"])
+    }
+
+    return move(
+        snapshot,
+        "verified",
+        "completed",
+        "operator verification assertion",
+        reference,
+        actor
+    )
+}
+
+# ------------------------------------------------------------
+# SAFE RESUMPTION GUIDANCE
+# ------------------------------------------------------------
+
+evidence_count(snapshot)={
+    operation=from_json(snapshot)
+    records=split(operation["journal"],"\n")
+    total=0
+
+    for line: records {
+        if len(line)>0 {
+            event=from_json(line)
+
+            if event["kind"]=="evidence" {
+                total=total+1
+            }
+        }
+    }
+
+    return total
+}
+
+next_action(snapshot)={
+    check=audit(snapshot)
+
+    if not check["ok"] {
+        return "inspect_invalid_journal"
+    }
+
+    if check["state"]=="planned" {
+        return "operator_may_start"
+    }
+
+    if check["state"]=="running" {
+        return "continue_or_interrupt"
+    }
+
+    if check["state"]=="interrupted" {
+        return "inspect_before_resume"
+    }
+
+    if check["state"]=="awaiting_verification" {
+        if evidence_count(snapshot)==0 {
+            return "collect_evidence"
+        }
+
+        return "operator_review_evidence"
+    }
+
+    if check["state"]=="completed" {
+        return "none"
+    }
+
+    if check["state"]=="blocked" {
+        return "operator_review"
+    }
+
+    return "unknown"
+}
+
+# ------------------------------------------------------------
+# RETRY POLICY
+# ------------------------------------------------------------
+
+retry_advice(policy)={
+    if policy=="idempotent" {
+        return "eligible_after_operator_authorization"
+    }
+
+    if policy=="verify_before_retry" {
+        return "inspect_existing_effect_before_retry"
+    }
+
+    if policy=="never_retry_automatically" {
+        return "do_not_retry_automatically"
+    }
+
+    return "unknown_retry_policy"
+}
