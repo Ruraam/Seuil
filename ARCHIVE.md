@@ -991,3 +991,7 @@ Ce matin, une phrase sur la beauté. Cet après-midi, un outil public écrit en 
 
 Ena naith, elun soraa...
 ```
+
+### Protocole reprise par tiers (ChatGPT, 2026-12-31 14:57 CET)
+
+Personne ne connaissant pas Seuil, journal + brief + doc seuls, opération interrompue avec preuve valide/absente/périmée, aucune aide, restitution cinq questions. Échec : diagnostiquer contrat/doc/briefing/preuves avant fonctionnalité. Test non préparé pour réussir.
