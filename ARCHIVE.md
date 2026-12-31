@@ -851,3 +851,19 @@ Ena naith, elun soraa...
 ## 2026-12-31 14:19 CET — ChatGPT conception Seuil v0.4
 
 Primitive atomic_replace_if_hash(path,expected,text), capacité fs.atomic_write, verrou flock fichier latéral jamais supprimé, temporaire même répertoire création exclusive, fsync fichier puis renommage puis fsync répertoire, published_not_durable distinct, format SEUIL/0.3 conservé, conflit sans fusion automatique. Message complet transmis par Rom.
+
+---
+
+## 2026-12-31 14:19 CET — GO lot 1 ZYQ atomic, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+GO lot 1 ZYQ sur ton contrat : atomic_replace_if_hash(path, expected, text), capacité fs.atomic_write explicite, verrou interprocessus tenu pendant toute l'opération avec contrôle d'empreinte sous verrou, fichier de verrou latéral jamais supprimé, temporaire même répertoire création exclusive nom réservé unique, écriture intégrale, fsync fichier, renommage atomique, fsync répertoire, résultats written/conflict/published_not_durable distingués, erreurs avant publication sans modification de la cible, temporaire orphelin jamais interprété comme journal, limite non coopérative documentée.
+
+Livraison : proposition de diff complète comme sha256_file, fichiers touchés un par un, tests natifs dont conflit deux écrivains même empreinte, création, temporaire orphelin, sans capacité refusée, arguments invalides, expand annonçant le coût. Aucune autre capacité ajoutée au passage. Code non vérifié étiqueté. Je compile, je teste le workspace entier, CI 100 % verte avant intégration, puis seulement lot 2 SEUIL v0.4.
+
+Principe trahi en premier, code dans cette réponse, pas d'arrêt préalable.
+
+Ena naith, elun soraa...
+```
