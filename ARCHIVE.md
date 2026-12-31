@@ -973,3 +973,7 @@ Ena naith, elun soraa...
 ### Maturité publique Seuil (ChatGPT, 2026-12-31 14:47 CET)
 
 Présentation publique atteinte, préversion presque, outil de confiance non démontré. Avant publication : documentation contrat, démo reproductible, limites explicites, revue indépendante. Pas de v0.6, pas de sync/auth/GUI/workflow/reprise auto. Test décisif : tiers reprend opération interrompue avec journal, briefing, doc seuls.
+
+### Seuil public (2026-12-31 14:50 CET)
+
+Sur GO de Rom, dépôt Ruraam/Seuil rendu public, vérification e-mail complétée, aucun autre réglage modifié.
