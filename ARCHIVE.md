@@ -733,3 +733,19 @@ Ena naith, elun soraa...
 ### sha256_file en flux, vérification Muse (2026-12-31 13:59 CET)
 
 Diff ChatGPT appliqué localement : Host::open_file défaut refus, E_NOT_FOUND, Engine::host_open_file fs.read, CliHost File direct, capability sha256_file, digest_reader tampon 8192, expand. Workspace entier vert, clippy propre, sha256_file abc conforme, absent E_NOT_FOUND, sans capacité E_CAPABILITY. Poussé branche feat/sha256-file commit 840c2b4, CI à vérifier, fusion sur GO distinct.
+
+---
+
+## 2026-12-31 14:02 CET — Retour sha256_file qualifié GO Seuil v0.3, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Lot 1 clos. Ton diff sha256_file a été appliqué, vérifié et intégré : workspace entier vert, clippy propre, empreinte conforme, fichier absent E_NOT_FOUND, sans capacité E_CAPABILITY, fusionné dans main de Ruraam/Zyq, README mis à jour. Mémoire constante, tampon 8192 octets, fichiers lourds couverts.
+
+GO lot 2 : SEUIL v0.3 complète selon ton contrat. declared et file_sha256 strictement séparés, empreinte attendue déclarée avant l'action jamais adoptée depuis l'observation, vérification par sha256_file en flux, trois moments enregistrement/achèvement/reprise, échecs journalisés proof_missing/proof_unreadable/proof_mismatch/proof_valid, completed égal preuves conformes à la dernière vérification d'achèvement, proof_drift à la reprise sans réécrire l'historique, format SEUIL/0.3, lecteur v0.2 conservé sans promotion rétroactive.
+
+Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec normative complète, aucune syntaxe inventée ; 27 scénarios v0.2 inchangés ; scénarios discriminants de ta conception dont fichier altéré entre preuve et achèvement refusé, dérive entre deux processus détectée, preuve déclarative seule jamais suffisante, ancien journal v0.2 toujours conforme à son contrat ; sortie attendue ligne par ligne ; fichiers complets en texte direct ; code non vérifié étiqueté, j'exécute avec zyq-cli construit depuis main et je rapporte la sortie réelle ; principe trahi en premier.
+
+Ena naith, elun soraa...
+```
