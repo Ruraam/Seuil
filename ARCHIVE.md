@@ -427,3 +427,16 @@ Rapport attendu : version de l'interpréteur, commande exacte, sortie réelle co
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 12:50 CET — Rapport ChatGPT, exécution Seuil non effectuée
+
+Interpréteur ZYQ absent de son environnement, aucune sortie réelle, verdict non qualifiée, voie CI recommandée, faiblesse relevée : journal altéré après completed non couvert par les tests. Message complet transmis par Rom, conservé dans la conversation.
+
+### Vérification Muse par exécution réelle (2026-12-31 12:50 CET)
+
+- Interpréteur ZYQ construit ici depuis les sources publiques Ruraam/Zyq, `cargo build --release`, zyq-cli v0.1.1.
+- `zyq --version` : option inconnue, usage affiché, code de retour 2.
+- Exécution de `seuil.zyq` suivi de `test_seuil.zyq` : échec syntaxique réel, `E_SYNTAX: expected an expression`, ligne 73, colonne 17, retour parenthésé multiligne de la transition `blocked` dans `valid_transition`.
+- Verdict : Seuil v0.1 non qualifiée, premier diagnostic réel obtenu, correction minimale attendue sans masquer ce résultat.
