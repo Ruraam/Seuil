@@ -819,3 +819,7 @@ Ena naith, elun soraa...
 ### Seuil v0.3 qualifiée (2026-12-31 14:13 CET)
 
 Correction dict appliquée, exécution répertoire propre : 37 lignes conformes, code de retour 0. Sa sortie attendue en listait 36, un true historique omis. Preuves fichier vérifiables, dérive, séparation v0.2/v0.3 qualifiées sur scénarios.
+
+### Usage réel Seuil v0.3 (2026-12-31 14:15 CET)
+
+Opération réelle en processus CLI distincts : journal v0.3 créé avec preuve file_sha256 sur seuil.zyq lui-même, start, request-verification, complete, inspect-any : valid/completed à chaque étape, write_verified. Journal conservé dans real-use/operation.journal en local.
