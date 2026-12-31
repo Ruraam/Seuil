@@ -885,3 +885,7 @@ Principe trahi en premier, code dans cette réponse.
 
 Ena naith, elun soraa...
 ```
+
+### atomic_replace_if_hash vérification Muse (2026-12-31 14:28 CET)
+
+Diff appliqué, MSRV 1.89.0, workspace entier vert dont 7 tests atomiques nouveaux, concurrence deux processus un written un conflict. Clippy 1.99 signale 9 lints préexistants hors lot. Poussé branche feat/atomic-replace commit 686d0b6, CI à vérifier, fusion sur GO distinct.
