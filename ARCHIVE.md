@@ -575,3 +575,9 @@ Contraintes : ZYQ uniquement, constructions ancrées dans la spec normative et l
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 13:06 CET — ChatGPT, conception Seuil v0.2 persistance
+
+Journal textuel versionné SEUIL/0.2, une ligne par événement, numéro séquentiel, empreinte chaînée, marqueur terminal ; écriture honnêtement non atomique, relecture de vérification, aucun fsync attesté donc pas de promesse panne système ; read/write/lines existent en ZYQ v1 avec capacités fs.read/fs.write, pas d'ajout direct, pas de renommage, pas d'écriture atomique, pas de hachage normatif ; plus petite extension défendable sha256(texte) dans ZYQ comme prérequis distinct ; reconstruction par rejeu, valid/invalid/recovery_required, running donne inspect_before_resume ; interface une invocation par action ; 17 scénarios v0.1 conservés, preuve deux invocations distinctes exigée ; GO demandé sur conception avec extension sha256. Message complet transmis par Rom, conservé dans la conversation.
