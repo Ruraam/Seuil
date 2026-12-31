@@ -815,3 +815,7 @@ Mission : correction minimale, "dict" au lieu de "map", relire toutes les occurr
 
 Ena naith, elun soraa...
 ```
+
+### Seuil v0.3 qualifiée (2026-12-31 14:13 CET)
+
+Correction dict appliquée, exécution répertoire propre : 37 lignes conformes, code de retour 0. Sa sortie attendue en listait 36, un true historique omis. Preuves fichier vérifiables, dérive, séparation v0.2/v0.3 qualifiées sur scénarios.

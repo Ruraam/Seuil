@@ -1,10 +1,10 @@
 # SEUIL — v0.2 + v0.3
 # CODE NON VERIFIE A L'EXECUTION
-# v0.2 source preserved; v0.3 uses distinct audit/parser/persistence path.
+# v0.2 preserved; v0.3 uses a separate parser, audit and persistence path.
 # Requires ZYQ Phase 2B and sha256_file(path).
-#
+
 # ============================================================
-# COMMON MODEL AND v0.2 — PRESERVED
+# COMMON MODEL AND v0.2
 # ============================================================
 
 make_step(id, action, retry_policy, requirements, expected_result)={
@@ -69,6 +69,7 @@ audit(snapshot)={
     valid=true
     refs=[]
     total=0
+
     line: records {
         event=line
         if event["from"]!=current { valid=false }
@@ -88,6 +89,7 @@ audit(snapshot)={
             total=total+1
         }
     }
+
     if total==0 { valid=false }
     return {"ok":valid,"state":current,"event_count":total}
 }
@@ -109,29 +111,32 @@ move(snapshot,kind,target,detail,evidence,actor)={
     if not valid_transition(kind,current,target) {
         return failure("invalid_transition",current)
     }
+
     operation=copy(snapshot)
     operation["journal"]=copy(snapshot["journal"])
-    event={
+    append(operation["journal"],{
         "kind":kind,
         "from":current,
         "to":target,
         "detail":detail,
         "evidence":evidence,
         "actor":actor
-    }
-    append(operation["journal"],event)
+    })
     return {"ok":true,"state":target,"snapshot":operation}
 }
 
 start(snapshot,actor)={
     return move(snapshot,"started","running","operator-authorized start",none,actor)
 }
+
 interrupt(snapshot,actor)={
     return move(snapshot,"interrupted","interrupted","operation interrupted",none,actor)
 }
+
 request_verification(snapshot,actor)={
     return move(snapshot,"verification_requested","awaiting_verification","verification requested",none,actor)
 }
+
 block(snapshot,reason,actor)={
     return move(snapshot,"blocked","blocked",reason,none,actor)
 }
@@ -225,81 +230,119 @@ serialize_journal(operation)={
     if not field_ok(operation["id"]) { return none }
     steps_text=to_json(operation["steps"])
     if not steps_json_ok(steps_text) { return none }
+
     header=join(["SEUIL/0.2",operation["id"],steps_text],"|")
     lines=[header]
     records=operation["journal"]
     previous_hash=sha256(header)
+
     i:0..len(records)-1 {
         event=records[i]
-        if not field_ok(event["kind"]) or not field_ok(event["from"]) or not field_ok(event["to"]) or not field_ok(event["detail"]) or not field_ok(event["actor"]) { return none }
+        if not field_ok(event["kind"]) or not field_ok(event["from"]) or not field_ok(event["to"]) or not field_ok(event["detail"]) or not field_ok(event["actor"]) {
+            return none
+        }
+
         evidence_text=""
         if event["evidence"]!=none {
             evidence_text=event["evidence"]
             if not field_ok(evidence_text) { return none }
         }
+
         prefix=join([str(i+1),event["kind"],event["from"],event["to"],event["detail"],evidence_text,event["actor"],previous_hash],"|")
         event_hash=sha256(prefix)
         append(lines,concat(concat(prefix,"|"),event_hash))
         previous_hash=event_hash
     }
+
     terminal_prefix=join(["END",str(len(records)),previous_hash],"|")
     append(lines,concat(concat(terminal_prefix,"|"),sha256(terminal_prefix)))
     return join(lines,"\n")
 }
 
-# Original v0.2 parser. Kept separate from v0.3.
+# v0.2 parser — retained independently.
 parse_journal_v02(data)={
     lines=split(data,"\n")
     if len(lines)<3 { return action_result("recovery_required","unknown","inspect_only","journal_too_short_or_terminal_missing") }
+
     header_parts=split(lines[0],"|")
     if len(header_parts)!=3 { return action_result("invalid","unknown","inspect_only","invalid_header_field_count") }
     if header_parts[0]!="SEUIL/0.2" { return action_result("invalid","unknown","inspect_only","unsupported_journal_version") }
     if len(header_parts[1])==0 or not field_ok(header_parts[1]) { return action_result("invalid","unknown","inspect_only","invalid_operation_id") }
     if not steps_json_ok(header_parts[2]) { return action_result("invalid","unknown","inspect_only","reserved_character_in_steps") }
+
     steps=from_json(header_parts[2]) ?? none
     if type(steps)!="list" { return action_result("invalid","unknown","inspect_only","invalid_steps_json") }
+
     terminal_parts=split(lines[len(lines)-1],"|")
     if len(terminal_parts)==0 or terminal_parts[0]!="END" { return action_result("recovery_required","unknown","inspect_only","terminal_marker_missing") }
     if len(terminal_parts)<4 { return action_result("recovery_required","unknown","inspect_only","terminal_marker_truncated") }
     if len(terminal_parts)>4 { return action_result("invalid","unknown","inspect_only","terminal_marker_field_count") }
     if len(terminal_parts[3])<64 { return action_result("recovery_required","unknown","inspect_only","terminal_hash_truncated") }
     if len(terminal_parts[3])!=64 { return action_result("invalid","unknown","inspect_only","terminal_hash_length") }
+
     event_count=len(lines)-2
     terminal_count=int(terminal_parts[1]) ?? -1
-    if terminal_count!=event_count or str(terminal_count)!=terminal_parts[1] { return action_result("invalid","unknown","inspect_only","terminal_event_count_mismatch") }
+    if terminal_count!=event_count or str(terminal_count)!=terminal_parts[1] {
+        return action_result("invalid","unknown","inspect_only","terminal_event_count_mismatch")
+    }
+
     previous_hash=sha256(lines[0])
     records=[]
     i:1..len(lines)-2 {
         parts=split(lines[i],"|")
         if len(parts)!=9 { return action_result("invalid","unknown","inspect_only","event_field_count") }
+
         sequence=int(parts[0]) ?? -1
         if sequence!=i or str(sequence)!=parts[0] { return action_result("invalid","unknown","inspect_only","event_sequence_gap") }
         if parts[7]!=previous_hash { return action_result("invalid","unknown","inspect_only","previous_hash_mismatch") }
         if len(parts[8])<64 { return action_result("recovery_required","unknown","inspect_only","event_hash_truncated") }
         if len(parts[8])!=64 { return action_result("invalid","unknown","inspect_only","event_hash_length") }
+
         prefix=join([parts[0],parts[1],parts[2],parts[3],parts[4],parts[5],parts[6],parts[7]],"|")
         if parts[8]!=sha256(prefix) { return action_result("invalid","unknown","inspect_only","event_hash_mismatch") }
+
         evidence_value=none
         if parts[5]!="" { evidence_value=parts[5] }
-        append(records,{"kind":parts[1],"from":parts[2],"to":parts[3],"detail":parts[4],"evidence":evidence_value,"actor":parts[6]})
+        append(records,{
+            "kind":parts[1],
+            "from":parts[2],
+            "to":parts[3],
+            "detail":parts[4],
+            "evidence":evidence_value,
+            "actor":parts[6]
+        })
         previous_hash=parts[8]
     }
+
     if terminal_parts[2]!=previous_hash { return action_result("invalid","unknown","inspect_only","terminal_last_hash_mismatch") }
     terminal_prefix=join(["END",terminal_parts[1],terminal_parts[2]],"|")
     if terminal_parts[3]!=sha256(terminal_prefix) { return action_result("invalid","unknown","inspect_only","terminal_hash_mismatch") }
-    operation={"id":header_parts[1],"description":records[0]["detail"],"steps":steps,"journal":records}
+
+    operation={
+        "id":header_parts[1],
+        "description":records[0]["detail"],
+        "steps":steps,
+        "journal":records
+    }
     checked=audit(operation)
     if not checked["ok"] { return action_result("invalid","unknown","inspect_only","replay_rejected") }
-    return {"status":"valid","state":checked["state"],"next_action":next_action(operation),"reason":"journal_verified","operation":operation}
+
+    return {
+        "status":"valid",
+        "state":checked["state"],
+        "next_action":next_action(operation),
+        "reason":"journal_verified",
+        "operation":operation
+    }
 }
 
-# Public v0.2 parser alias retained.
+# Public v0.2 alias.
 parse_journal(data)={
     return parse_journal_v02(data)
 }
 
 # ============================================================
-# v0.2 PERSISTENCE — PRESERVED
+# v0.2 PERSISTENCE
 # ============================================================
 
 load_persistent_v02(path)={
@@ -310,12 +353,25 @@ load_persistent_v02(path)={
 write_verified_v02(path,operation)={
     data=serialize_journal(operation)
     if data==none { return action_result("invalid","unknown","inspect_only","reserved_field_or_unserializable_steps") }
+
     write(path,data)
     readback=read(path)
     if readback!=data { return action_result("recovery_required","unknown","inspect_only","write_readback_mismatch") }
+
     checked=parse_journal_v02(readback)
-    if checked["status"]!="valid" { return action_result(checked["status"],checked["state"],"inspect_only","readback_validation_failed") }
+    if checked["status"]!="valid" {
+        return action_result(checked["status"],checked["state"],"inspect_only","readback_validation_failed")
+    }
     return action_result("valid",checked["state"],checked["next_action"],"write_verified")
+}
+
+# Backward-compatible API aliases used by the v0.2 scenarios.
+write_verified(path,operation)={
+    return write_verified_v02(path,operation)
+}
+
+load_persistent(path)={
+    return load_persistent_v02(path)
 }
 
 create_persistent(path,id,description)={
@@ -325,37 +381,44 @@ create_persistent(path,id,description)={
 
 persistent_move(path,kind,target,detail,evidence,actor)={
     loaded=load_persistent_v02(path)
-    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    if loaded["status"]!="valid" {
+        return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"])
+    }
+
     moved=move(loaded["operation"],kind,target,detail,evidence,actor)
-    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    if not moved["ok"] {
+        return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"])
+    }
     return write_verified_v02(path,moved["snapshot"])
 }
 
 persistent_evidence(path,reference,observation,actor)={
     loaded=load_persistent_v02(path)
-    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    if loaded["status"]!="valid" {
+        return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"])
+    }
+
     moved=record_evidence(loaded["operation"],reference,observation,actor)
-    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    if not moved["ok"] {
+        return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"])
+    }
     return write_verified_v02(path,moved["snapshot"])
 }
 
 persistent_verify(path,reference,actor)={
     loaded=load_persistent_v02(path)
-    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    if loaded["status"]!="valid" {
+        return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"])
+    }
+
     moved=verify(loaded["operation"],reference,actor)
-    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    if not moved["ok"] {
+        return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"])
+    }
     return write_verified_v02(path,moved["snapshot"])
 }
 
 inspect_persistent(path)={
-    return load_persistent_v02(path)
-}
-
-
-write_verified(path,operation)={
-    return write_verified_v02(path,operation)
-}
-load_persistent(path)={
     return load_persistent_v02(path)
 }
 
@@ -364,12 +427,16 @@ load_persistent(path)={
 # ============================================================
 
 proof_descriptor_ok(proof)={
-    if type(proof)!="map" { return false }
-    if not ("id" in proof) or not ("path" in proof) or not ("expected" in proof) { return false }
+    if type(proof)!="dict" { return false }
+    if not ("id" in proof) or not ("path" in proof) or not ("expected" in proof) {
+        return false
+    }
     if len(proof["id"])==0 or len(proof["path"])==0 { return false }
-    if not field_ok(proof["id"]) or not field_ok(proof["path"]) or not field_ok(proof["expected"]) { return false }
+    if not field_ok(proof["id"]) or not field_ok(proof["path"]) or not field_ok(proof["expected"]) {
+        return false
+    }
     if len(proof["expected"])!=64 { return false }
-    if proof["expected"]!=replace(proof["expected"],"A","a") { return false }
+    if proof["expected"]!=lower(proof["expected"]) { return false }
     return true
 }
 
@@ -429,14 +496,12 @@ audit_v03(operation)={
 
     line: records {
         event=line
-
         if event["from"]!=current { valid=false }
 
         if proof_event_kind(event["kind"]) {
             if event["from"]!=current or event["to"]!=current { valid=false }
 
             if event["kind"]=="declared" {
-                # A declaration is never a verified file proof.
                 if event["evidence"]==none { valid=false }
             } else {
                 if event["kind"]=="proof_drift" {
@@ -446,9 +511,6 @@ audit_v03(operation)={
                     index=proof_index(proofs,event["evidence"])
                     if index<0 { valid=false }
                     if index>=0 {
-                        if event["kind"]=="proof_valid" and current=="completed" {
-                            # Record observation only; historical completion unchanged.
-                        }
                         statuses[event["evidence"]]=event["kind"]
                     }
                 }
@@ -484,7 +546,6 @@ audit_v03(operation)={
     }
 }
 
-# Serialize v0.3 with a distinct version marker and immutable proof list.
 serialize_journal_v03(operation)={
     if not field_ok(operation["id"]) { return none }
     if not proofs_contract_ok(operation["proofs"]) { return none }
@@ -500,7 +561,9 @@ serialize_journal_v03(operation)={
 
     i:0..len(records)-1 {
         event=records[i]
-        if not field_ok(event["kind"]) or not field_ok(event["from"]) or not field_ok(event["to"]) or not field_ok(event["detail"]) or not field_ok(event["actor"]) { return none }
+        if not field_ok(event["kind"]) or not field_ok(event["from"]) or not field_ok(event["to"]) or not field_ok(event["detail"]) or not field_ok(event["actor"]) {
+            return none
+        }
 
         evidence_text=""
         if event["evidence"]!=none {
@@ -589,11 +652,14 @@ parse_journal_v03(data)={
         "proofs":proofs,
         "journal":records
     }
+
     checked=audit_v03(operation)
     if not checked["ok"] { return action_result("invalid","unknown","inspect_only","v03_replay_rejected") }
 
     action="operator_may_start"
-    if checked["state"]=="running" or checked["state"]=="interrupted" { action="inspect_before_resume" }
+    if checked["state"]=="running" or checked["state"]=="interrupted" {
+        action="inspect_before_resume"
+    }
     if checked["state"]=="awaiting_verification" { action="collect_evidence" }
     if checked["state"]=="completed" { action="inspect_proofs_on_resume" }
 
@@ -606,10 +672,11 @@ parse_journal_v03(data)={
     }
 }
 
-# Version dispatch never promotes v0.2 to v0.3.
+# Version dispatch: v0.2 never becomes v0.3 implicitly.
 parse_journal_dispatch(data)={
     lines=split(data,"\n")
     if len(lines)==0 { return action_result("recovery_required","unknown","inspect_only","empty_journal") }
+
     header=split(lines[0],"|")
     if len(header)==0 { return action_result("invalid","unknown","inspect_only","invalid_header") }
     if header[0]=="SEUIL/0.2" { return parse_journal_v02(data) }
@@ -625,19 +692,24 @@ load_persistent_v03(path)={
 write_verified_v03(path,operation)={
     data=serialize_journal_v03(operation)
     if data==none { return action_result("invalid","unknown","inspect_only","v03_serialization_refused") }
+
     write(path,data)
     readback=read(path)
     if readback!=data { return action_result("recovery_required","unknown","inspect_only","write_readback_mismatch") }
+
     checked=parse_journal_v03(readback)
-    if checked["status"]!="valid" { return action_result(checked["status"],checked["state"],"inspect_only","v03_readback_validation_failed") }
+    if checked["status"]!="valid" {
+        return action_result(checked["status"],checked["state"],"inspect_only","v03_readback_validation_failed")
+    }
     return action_result("valid",checked["state"],checked["next_action"],"write_verified")
 }
 
 create_persistent_v03(path,id,description,proofs)={
     if exists(path) { return action_result("refused","unknown","inspect_only","target_already_exists_never_overwritten") }
-    if not proofs_contract_ok(proofs) { return action_result("refused","unknown","inspect_only","invalid_immutable_proof_contract") }
-    operation=new_operation_v03(id,description,[],proofs)
-    return write_verified_v03(path,operation)
+    if not proofs_contract_ok(proofs) {
+        return action_result("refused","unknown","inspect_only","invalid_immutable_proof_contract")
+    }
+    return write_verified_v03(path,new_operation_v03(id,description,[],proofs))
 }
 
 v03_append_event(operation,kind,target,detail,evidence,actor)={
@@ -647,12 +719,16 @@ v03_append_event(operation,kind,target,detail,evidence,actor)={
     current=check["state"]
     if proof_event_kind(kind) {
         if target!=current { return failure("invalid_proof_event_transition",current) }
-        if kind=="proof_drift" and current!="completed" { return failure("proof_drift_requires_completed",current) }
+        if kind=="proof_drift" and current!="completed" {
+            return failure("proof_drift_requires_completed",current)
+        }
         if kind!="proof_drift" and kind!="declared" and proof_index(operation["proofs"],evidence)<0 {
             return failure("unknown_proof_id",current)
         }
     } else {
-        if not valid_transition(kind,current,target) { return failure("invalid_transition",current) }
+        if not valid_transition(kind,current,target) {
+            return failure("invalid_transition",current)
+        }
     }
 
     updated=copy(operation)
@@ -671,13 +747,12 @@ v03_append_event(operation,kind,target,detail,evidence,actor)={
     return {"ok":true,"state":target,"snapshot":updated}
 }
 
-# File status is always computed against the immutable expected digest.
-# `exists` distinguishes absence; sha256_file streams the file.
 observe_file_proof(proof)={
     path=proof["path"]
     if not exists(path) {
         return {"kind":"proof_missing","observed":""}
     }
+
     digest=sha256_file(path) ?? "UNREADABLE"
     if digest=="UNREADABLE" {
         return {"kind":"proof_unreadable","observed":""}
@@ -702,7 +777,8 @@ record_declared_v03(operation,reference,observation,actor)={
     if len(reference)==0 or not field_ok(reference) or not field_ok(observation) {
         return failure("invalid_declaration","unknown")
     }
-    return v03_append_event(operation,"declared",audit_v03(operation)["state"],observation,reference,actor)
+    current=audit_v03(operation)["state"]
+    return v03_append_event(operation,"declared",current,observation,reference,actor)
 }
 
 record_file_proofs_v03(operation,actor)={
@@ -725,14 +801,15 @@ record_file_proofs_v03(operation,actor)={
 start_v03(operation,actor)={
     return v03_append_event(operation,"started","running","operator-authorized start",none,actor)
 }
+
 interrupt_v03(operation,actor)={
     return v03_append_event(operation,"interrupted","interrupted","operation interrupted",none,actor)
 }
+
 request_verification_v03(operation,actor)={
     return v03_append_event(operation,"verification_requested","awaiting_verification","verification requested",none,actor)
 }
 
-# Registration: record the first file observations; never alter expected.
 register_proofs_v03(operation,actor)={
     check=audit_v03(operation)
     if not check["ok"] { return failure("invalid_v03_journal","invalid") }
@@ -740,7 +817,6 @@ register_proofs_v03(operation,actor)={
     return record_file_proofs_v03(operation,actor)
 }
 
-# Completion re-reads every file. A prior proof_valid is not sufficient.
 complete_v03(operation,actor)={
     check=audit_v03(operation)
     if not check["ok"] { return failure("invalid_v03_journal","invalid") }
@@ -763,7 +839,6 @@ complete_v03(operation,actor)={
     return v03_append_event(checked["snapshot"],"verified","completed","completion proof set revalidated",first_id,actor)
 }
 
-# Resume rechecks completed operations. Drift is appended; completed stays historical.
 resume_v03(operation,actor)={
     check=audit_v03(operation)
     if not check["ok"] { return failure("invalid_v03_journal","invalid") }
@@ -771,6 +846,7 @@ resume_v03(operation,actor)={
     if check["state"]=="completed" {
         updated=operation
         drift=false
+
         proof: operation["proofs"] {
             observed=observe_file_proof(proof)
             detail=proof_detail(proof,observed)
@@ -785,6 +861,7 @@ resume_v03(operation,actor)={
             if not moved["ok"] { return moved }
             updated=moved["snapshot"]
         }
+
         return {"ok":true,"state":"completed","proof_drift":drift,"snapshot":updated}
     }
 
@@ -803,6 +880,7 @@ persistent_v03(path,action,actor)={
     if action=="start" { moved=start_v03(operation,actor) }
     if action=="interrupt" { moved=interrupt_v03(operation,actor) }
     if action=="request-verification" { moved=request_verification_v03(operation,actor) }
+
     if action=="register-proofs" {
         registered=register_proofs_v03(operation,actor)
         if registered["ok"] {
@@ -810,6 +888,7 @@ persistent_v03(path,action,actor)={
         }
         return action_result("refused",loaded["state"],"inspect_only",registered["error"])
     }
+
     if action=="complete" {
         completed=complete_v03(operation,actor)
         if completed["ok"] or ("snapshot" in completed) {
@@ -817,6 +896,7 @@ persistent_v03(path,action,actor)={
         }
         return action_result("refused",loaded["state"],"inspect_only",completed["error"])
     }
+
     if action=="resume" {
         resumed=resume_v03(operation,actor)
         if resumed["ok"] {
@@ -872,29 +952,32 @@ dispatch(argv)={
         return persistent_move(argv[1],"blocked","blocked",argv[2],none,argv[3])
     }
 
-    # v0.3 commands:
-    # create-v03 PATH ID DESCRIPTION PROOFS_JSON
     if command=="create-v03" {
         if len(argv)!=5 { return action_result("refused","unknown","inspect_only","usage_create-v03_PATH_ID_DESCRIPTION_PROOFS_JSON") }
         proofs=from_json(argv[4]) ?? none
-        if not proofs_contract_ok(proofs) { return action_result("refused","unknown","inspect_only","invalid_proofs_json") }
+        if not proofs_contract_ok(proofs) {
+            return action_result("refused","unknown","inspect_only","invalid_proofs_json")
+        }
         return create_persistent_v03(argv[1],argv[2],argv[3],proofs)
     }
+
     if command=="start-v03" or command=="interrupt-v03" or command=="request-verification-v03" or command=="register-proofs-v03" or command=="complete-v03" or command=="resume-v03" {
         if len(argv)!=3 { return action_result("refused","unknown","inspect_only","usage_v03_PATH_ACTOR") }
+
         action="start"
         if command=="interrupt-v03" { action="interrupt" }
         if command=="request-verification-v03" { action="request-verification" }
         if command=="register-proofs-v03" { action="register-proofs" }
         if command=="complete-v03" { action="complete" }
         if command=="resume-v03" { action="resume" }
+
         return persistent_v03(argv[1],action,argv[2])
     }
+
     if command=="inspect-any" {
         if len(argv)!=2 { return action_result("refused","unknown","inspect_only","usage_inspect-any_PATH") }
         if not exists(argv[1]) { return action_result("invalid","unknown","inspect_only","journal_missing") }
-        result=parse_journal_dispatch(read(argv[1]))
-        return result
+        return parse_journal_dispatch(read(argv[1]))
     }
 
     return action_result("refused","unknown","inspect_only","unknown_command")

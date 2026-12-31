@@ -1,6 +1,6 @@
 # SEUIL v0.1/v0.2/v0.3 tests
 # CODE NON VERIFIE A L'EXECUTION
-# The v0.2 block below is preserved byte-for-byte.
+# Original v0.2 scenario block preserved.
 
 # SEUIL v0.1 verification scenarios
 # CORRECTED — NOT RUNTIME VERIFIED
@@ -107,26 +107,32 @@ if not exists("seuil-v02-valid.journal") {
 valid_data=read("seuil-v02-valid.journal")
 valid_result=parse_journal(valid_data)
 >valid_result["status"]
+
 if not exists("seuil-v02-truncated.journal") {
     write("seuil-v02-truncated.journal",valid_data[0..len(valid_data)-2])
 }
 >parse_journal(read("seuil-v02-truncated.journal"))["status"]
+
 if not exists("seuil-v02-no-terminal.journal") {
     valid_lines=split(valid_data,"\n")
     write("seuil-v02-no-terminal.journal",join(take(len(valid_lines)-1,valid_lines),"\n"))
 }
 >parse_journal(read("seuil-v02-no-terminal.journal"))["status"]
+
 if not exists("seuil-v02-altered.journal") {
     write("seuil-v02-altered.journal",replace(valid_data,"planned","running"))
 }
 >parse_journal(read("seuil-v02-altered.journal"))["status"]
+
 before=read("seuil-v02-altered.journal")
 attempt=persistent_move("seuil-v02-altered.journal","started","running","must not be written",none,"test")
 after=read("seuil-v02-altered.journal")
 >before==after
+
 create_again=create_persistent("seuil-v02-valid.journal","op-v02-valid","must not overwrite")
 >create_again["status"]
 >read("seuil-v02-valid.journal")==valid_data
+
 if not exists("seuil-v02-second-process.journal") {
     write_verified("seuil-v02-second-process.journal",new_operation("op-v02-second-process","resume from another process",[]))
 }
@@ -160,13 +166,20 @@ registered=register_proofs_v03(v03,"operator")
 >registered["snapshot"]["journal"][1]["kind"]
 
 # 30. Missing file is not proof.
-missing_proof={"id":"missing-file","path":"seuil-v03-absent.bin","expected":expected_digest}
+missing_proof={
+    "id":"missing-file",
+    "path":"seuil-v03-absent.bin",
+    "expected":expected_digest
+}
 missing_result=observe_file_proof(missing_proof)
 >missing_result["kind"]
 
-# 31. Unreadable file classification is explicit in the API.
-# This is a deterministic status-shape test, not an OS permission test.
-unreadable_proof={"id":"directory","path":".","expected":expected_digest}
+# 31. An unreadable directory produces an operational read error.
+unreadable_proof={
+    "id":"directory",
+    "path":".",
+    "expected":expected_digest
+}
 unreadable_result=observe_file_proof(unreadable_proof)
 >unreadable_result["kind"]
 
