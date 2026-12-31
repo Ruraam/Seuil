@@ -999,3 +999,11 @@ Personne ne connaissant pas Seuil, journal + brief + doc seuls, opération inter
 ### Kit test reprise tiers préparé (2026-12-31 14:58 CET)
 
 Opération interrompue deploy-backup, 3 preuves : backup valid, config mismatch, archive missing. Kit local third-party-test/ (journal, brief, questions), non publié pour ne pas préparer le test à réussir.
+
+## 2026-12-31 15:00 CET — Message Iceman test tiers, préparé
+
+Message préparé, à transmettre tel quel par Rom à Iceman, session fraîche, sans aide :
+
+### Test reprise tiers Iceman réussi (2026-12-31 15:02 CET)
+
+Iceman, sans connaissance préalable, répond correctement aux cinq questions : prévu, enregistré, vérifié, inconnu/périmé, vérification humaine. Distingue recorded unknown et current, actor déclaration, backup valide ne prouve pas progression, pas de reprise aveugle. Limite : tiers IA, pas humain.
