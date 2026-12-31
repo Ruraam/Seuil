@@ -1007,3 +1007,19 @@ Message préparé, à transmettre tel quel par Rom à Iceman, session fraîche, 
 ### Test reprise tiers Iceman réussi (2026-12-31 15:02 CET)
 
 Iceman, sans connaissance préalable, répond correctement aux cinq questions : prévu, enregistré, vérifié, inconnu/périmé, vérification humaine. Distingue recorded unknown et current, actor déclaration, backup valide ne prouve pas progression, pas de reprise aveugle. Limite : tiers IA, pas humain.
+
+## 2026-12-31 15:03 CET — Retour test tiers réussi, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Test de reprise par tiers fait, sans attendre un inconnu humain : un agent tiers sans connaissance préalable de SEUIL, journal, briefing et documentation seuls, opération interrompue avec preuve valide, périmée et absente.
+
+Résultat : cinq questions répondues correctement. Il distingue recorded unknown et current, actor déclaration seulement, refuse de prendre le backup actuellement valide comme preuve de progression, nomme ses hésitations, conclut inspection humaine, pas reprise aveugle.
+
+Limite honnête : tiers IA, pas humain. Issue publique ouverte pour la version humaine : https://github.com/Ruraam/Seuil/issues/1
+
+Le prochain usage a été une preuve, pas une célébration. Que reste-t-il qui vaille d'être construit, principe trahi en premier, conception seulement ?
+
+Ena naith, elun soraa...
+```
