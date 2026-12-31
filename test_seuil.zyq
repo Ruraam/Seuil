@@ -1,3 +1,7 @@
+# SEUIL v0.1/v0.2/v0.3 tests
+# CODE NON VERIFIE A L'EXECUTION
+# The v0.2 block below is preserved byte-for-byte.
+
 # SEUIL v0.1 verification scenarios
 # CORRECTED — NOT RUNTIME VERIFIED
 
@@ -130,3 +134,73 @@ second_process_result=inspect_persistent("seuil-v02-second-process.journal")
 >second_process_result["status"]
 >second_process_result["state"]
 >second_process_result["next_action"]
+
+# ============================================================
+# v0.3 DISCRIMINATING SCENARIOS
+# ============================================================
+
+# Fixture content and expected digest are determined before the action.
+proof_path="seuil-v03-proof.bin"
+write(proof_path,"proof-content")
+expected_digest=sha256("proof-content")
+proofs=[{
+    "id":"backup-file",
+    "path":proof_path,
+    "expected":expected_digest
+}]
+
+v03=new_operation_v03("op-v03-test","v03 proof test",[],proofs)
+
+# 28. A declared observation is recorded, not promoted to file proof.
+declared=record_declared_v03(v03,"operator-note","backup reported present","operator")
+>declared["snapshot"]["journal"][1]["kind"]
+
+# 29. File proof valid at registration.
+registered=register_proofs_v03(v03,"operator")
+>registered["snapshot"]["journal"][1]["kind"]
+
+# 30. Missing file is not proof.
+missing_proof={"id":"missing-file","path":"seuil-v03-absent.bin","expected":expected_digest}
+missing_result=observe_file_proof(missing_proof)
+>missing_result["kind"]
+
+# 31. Unreadable file classification is explicit in the API.
+# This is a deterministic status-shape test, not an OS permission test.
+unreadable_proof={"id":"directory","path":".","expected":expected_digest}
+unreadable_result=observe_file_proof(unreadable_proof)
+>unreadable_result["kind"]
+
+# 32. Mismatch after mutation.
+write(proof_path,"changed-content")
+mismatch_result=observe_file_proof(proofs[0])
+>mismatch_result["kind"]
+
+# 33. Completion refused when the latest proof observation mismatches.
+running_v03=start_v03(v03,"operator")["snapshot"]
+pending_v03=request_verification_v03(running_v03,"operator")["snapshot"]
+registered_v03=register_proofs_v03(pending_v03,"operator")
+write(proof_path,"changed-again")
+completion_result=complete_v03(registered_v03["snapshot"],"operator")
+>completion_result["error"]
+
+# 34. Completion succeeds only after a fresh matching observation.
+write(proof_path,"proof-content")
+fresh_v03=register_proofs_v03(pending_v03,"operator")
+completed_v03=complete_v03(fresh_v03["snapshot"],"operator")
+>completed_v03["snapshot"]["journal"][len(completed_v03["snapshot"]["journal"])-1]["kind"]
+
+# 35. Drift detected after completion on resume.
+write(proof_path,"post-completion-change")
+resumed_v03=resume_v03(completed_v03["snapshot"],"second-process")
+>resumed_v03["proof_drift"]
+
+# 36. Historical completed event remains in the journal.
+has_historical_completed=false
+line: resumed_v03["snapshot"]["journal"] {
+    if line["kind"]=="verified" { has_historical_completed=true }
+}
+>has_historical_completed
+
+# 37. v0.2 data stays v0.2 under version dispatch.
+v02_dispatch=parse_journal_dispatch(valid_data)
+>v02_dispatch["status"]

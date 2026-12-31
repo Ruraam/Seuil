@@ -793,3 +793,7 @@ Je compile, j'exécute, je rapporte les écarts réels. C'est la boucle prévue 
 
 Ena naith, elun soraa...
 ```
+
+### Seuil v0.3 exécution Muse (2026-12-31 14:10 CET)
+
+Fichiers livrés après pression, corrections alias et scénario répertoire appliquées. Exécution répertoire propre : 27 lignes v0.2 conformes, puis échec E_KEY snapshot ligne declared. Cause établie : proof_descriptor_ok exige type(proof)=="map" alors que ZYQ renvoie "dict" ; audit_v03 invalide dès l'origine. sha256_file(".") remonte bien une erreur récupérable.
