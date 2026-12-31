@@ -749,3 +749,9 @@ Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec no
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 14:04 CET — ChatGPT arrête avant livraison v0.3
+
+Séparation audit/parse v02 vs v03 nécessaire, dispatch version, completed historique, proof_drift ultérieur sans réécriture. Livraison non remise, GO valable.
