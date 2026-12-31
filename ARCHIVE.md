@@ -679,3 +679,9 @@ Mission : correction minimale de la fixture pour tronquer réellement, une ligne
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 13:50 CET — Correction fixture Seuil v0.2, qualification
+
+Tranche corrigée en `valid_data[0..len(valid_data)-2]`, répertoire propre, fixtures régénérées : 27 lignes exactement conformes, code de retour 0. Seuil v0.2 qualifiée sur ses scénarios, reprise deux processus incluse.

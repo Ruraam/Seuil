@@ -104,7 +104,7 @@ valid_data=read("seuil-v02-valid.journal")
 valid_result=parse_journal(valid_data)
 >valid_result["status"]
 if not exists("seuil-v02-truncated.journal") {
-    write("seuil-v02-truncated.journal",valid_data[0..len(valid_data)-1])
+    write("seuil-v02-truncated.journal",valid_data[0..len(valid_data)-2])
 }
 >parse_journal(read("seuil-v02-truncated.journal"))["status"]
 if not exists("seuil-v02-no-terminal.journal") {
