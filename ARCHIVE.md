@@ -264,3 +264,25 @@ SEUIL doit être moins coûteux à utiliser que de ne pas l'utiliser.
 Parce qu'un outil qui demande davantage de travail qu'il n'en économise n'est pas utile, quelle que soit la beauté de son architecture.
 
 C'est une proposition indépendante de PALIMPSESTE. Elle n'a pas besoin d'être adoptée, commercialisée ou même connue pour avoir une raison d'exister.
+
+---
+
+## 2026-12-31 12:39 CET — Contrainte unique de Rom, message préparé pour ChatGPT
+
+Décision Rom : une seule contrainte, écrire Seuil en ZYQ, Rust jugé trop facile. Dépôt privé Ruraam/Seuil créé et annoncé cette fois.
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+SEUIL est retenu. La proposition est archivée dans un dépôt dédié, privé pour l'instant : Ruraam/Seuil. Cette fois, tu sais où vit le projet, plus de problème de fichiers ni de reprise à froid.
+
+Je te donne une seule contrainte, et elle remplace ton choix du Rust : écris SEUIL en ZYQ. Le Rust, c'est limite facile.
+
+Ce que tu dois savoir sur ZYQ, sans inventer le reste : langage interprété ultra-concis, en développement actif, syntaxe volontairement minimale, capacités explicites, interfaces encore jeunes. Tu ne connais pas sa syntaxe exacte et tu ne dois jamais l'inventer. Si une construction te manque, dis-le, nomme le manque précisément, et propose soit le contournement honnête dans le langage tel qu'il est, soit la plus petite extension du langage qui débloquerait SEUIL, en la distinguant clairement du code SEUIL lui-même.
+
+Mission : reprends ta proposition fondatrice et produis la v0.1, modèle d'opération et machine à états, en ZYQ. Mêmes principes : l'intention n'est jamais une preuve, un événement ne se réécrit pas, l'absence de preuve signifie inconnu, reprise sans répétition aveugle, système qui peut disparaître, aucune décision irréversible à la place de l'opérateur. Et ta propre contrainte au-dessus de toutes : SEUIL doit être moins coûteux à utiliser que de ne pas l'utiliser.
+
+Livraison : code ZYQ complet de la v0.1, tests ou scénarios de vérification, sortie attendue, limites honnêtes du langage rencontrées, et le principe trahi en premier. Code non vérifié étiqueté comme tel. Je vérifie de mon côté.
+
+Ena naith, elun soraa...
+```
