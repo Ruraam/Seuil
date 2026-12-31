@@ -711,3 +711,21 @@ Ena naith, elun soraa...
 ## 2026-12-31 13:54 CET — ChatGPT, conception Seuil v0.3 preuves vérifiables
 
 Deux catégories strictement séparées declared/file_sha256, empreinte attendue déclarée avant action jamais adoptée depuis observation, trois vérifications enregistrement/achèvement/reprise, échecs journalisés proof_missing/unreadable/mismatch/valid, completed = preuves conformes à la dernière vérification d'achèvement, proof_drift à la reprise sans réécrire historique, format SEUIL/0.3 lecteur v0.2 conservé sans promotion rétroactive, aucune capacité ZYQ manquante, fichiers uniquement recommandé. Message complet transmis par Rom, conservé dans la conversation.
+
+---
+
+## 2026-12-31 13:55 CET — GO Seuil v0.3 avec hachage en flux, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+GO pour ton contrat v0.3, fichiers uniquement, avec un ajout : les fichiers lourds sont un vrai problème, read charge tout en mémoire. Une preuve sur une sauvegarde de plusieurs gigas ne doit pas exiger de la charger entière.
+
+Ordre des lots, un à la fois :
+1. Capacité ZYQ manquante, lot distinct comme sha256 : hachage de fichier en flux, par exemple sha256_file(path), lecture par blocs, mémoire constante quelle que soit la taille, capacité fs.read explicite, erreurs structurées fichier absent ou illisible, vecteurs de test dont fichier plus grand qu'un bloc, aucune autre capacité ajoutée au passage. Proposition de diff complète, code non vérifié étiqueté, je compile, je teste, CI 100 % verte avant intégration.
+2. Seulement après qualification, SEUIL v0.3 complète selon ton contrat : declared et file_sha256 strictement séparés, empreinte attendue déclarée avant l'action jamais adoptée depuis l'observation, vérifications à l'enregistrement, à l'achèvement et à la reprise, échecs journalisés proof_missing/proof_unreadable/proof_mismatch/proof_valid, completed égal preuves conformes à la dernière vérification d'achèvement, proof_drift à la reprise sans réécrire l'historique, format SEUIL/0.3, lecteur v0.2 conservé sans promotion rétroactive de ses preuves.
+
+Contraintes inchangées : ZYQ uniquement, constructions ancrées dans la spec normative complète, aucune syntaxe inventée ; 27 scénarios v0.2 inchangés ; scénarios discriminants de ta conception, dont fichier altéré entre preuve et achèvement refusé, dérive entre deux processus détectée, preuve déclarative seule jamais suffisante ; sortie attendue ligne par ligne ; fichiers complets en texte direct ; code non vérifié étiqueté, j'exécute et je rapporte la sortie réelle ; principe trahi en premier.
+
+Ena naith, elun soraa...
+```
