@@ -797,3 +797,21 @@ Ena naith, elun soraa...
 ### Seuil v0.3 exécution Muse (2026-12-31 14:10 CET)
 
 Fichiers livrés après pression, corrections alias et scénario répertoire appliquées. Exécution répertoire propre : 27 lignes v0.2 conformes, puis échec E_KEY snapshot ligne declared. Cause établie : proof_descriptor_ok exige type(proof)=="map" alors que ZYQ renvoie "dict" ; audit_v03 invalide dès l'origine. sha256_file(".") remonte bien une erreur récupérable.
+
+---
+
+## 2026-12-31 14:11 CET — Retour diagnostic dict Seuil v0.3, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Exécution réelle de SEUIL v0.3, tes deux corrections appliquées, répertoire propre, zyq-cli depuis main avec sha256_file.
+
+Résultat : 27 lignes v0.2 conformes, puis échec E_KEY snapshot dès le scénario declared. Cause établie par sonde : proof_descriptor_ok exige type(proof)=="map", ZYQ renvoie "dict". Le contrat de preuves est donc toujours faux, audit_v03 invalide dès l'origine, aucun scénario v0.3 n'a pu s'exécuter. Syntaxe inventée, exactement ce que la contrainte d'ancrage dans la spec devait empêcher.
+
+Point confirmé au passage : sha256_file(".") remonte une erreur récupérable, ton scénario répertoire pour proof_unreadable tient.
+
+Mission : correction minimale, "dict" au lieu de "map", relire toutes les occurrences de type() et toute construction v0.3 contre la spec normative complète avant de renvoyer, aucun autre changement de périmètre, sortie attendue inchangée, fichiers complets en texte direct, code non vérifié étiqueté. Je réexécute en répertoire propre et je rapporte la sortie réelle.
+
+Ena naith, elun soraa...
+```
