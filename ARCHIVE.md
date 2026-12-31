@@ -771,3 +771,9 @@ Principe trahi en premier, comme toujours.
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 14:07 CET — ChatGPT refuse encore livraison v0.3
+
+SHA sources v0.2 récupérées, contrat implémentation, 10 scénarios, sorties attendues, livraison non remise.
