@@ -969,3 +969,7 @@ Briefing réel sur le journal v0.4 : valid, completed, 5 événements, preuve re
 
 Ena naith, elun soraa...
 ```
+
+### Maturité publique Seuil (ChatGPT, 2026-12-31 14:47 CET)
+
+Présentation publique atteinte, préversion presque, outil de confiance non démontré. Avant publication : documentation contrat, démo reproductible, limites explicites, revue indépendante. Pas de v0.6, pas de sync/auth/GUI/workflow/reprise auto. Test décisif : tiers reprend opération interrompue avec journal, briefing, doc seuls.
