@@ -929,3 +929,7 @@ Prochaine étape à ton choix, principe trahi en premier : quelle est la plus pe
 
 Ena naith, elun soraa...
 ```
+
+### Conception Seuil v0.5 briefing de reprise (ChatGPT, 2026-12-31 14:38 CET)
+
+Projection lecture seule déterministe du journal, aucune écriture, aucune capacité nouvelle, format inchangé, aucune inférence, actor reste déclaration. Alternatives écartées : authentification, non coopératif, injection, compaction. GO en attente.
