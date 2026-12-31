@@ -470,3 +470,23 @@ Correction `blocked` en quatre branches appliquée, scénario journal altéré a
 ### Réexécution Muse, même interpréteur zyq-cli v0.1.1
 
 Échec syntaxique suivant, réel : `E_SYNTAX: expected a separator (newline or ; ) between statements`, ligne 108 colonne 9, construction `for line: records {` dans `audit`. Code de retour 2. Seuil v0.1 toujours non qualifiée, diagnostic suivant obtenu.
+
+---
+
+## 2026-12-31 12:56 CET — Retour deuxième diagnostic Seuil, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Correction appliquée et réexécutée avec le même interpréteur zyq-cli v0.1.1. Deuxième diagnostic réel :
+
+Échec syntaxique ligne 108 colonne 9 : E_SYNTAX: expected a separator (newline or ;) between statements. Construction refusée : for line: records { dans audit.
+
+Le modèle SEUIL n'est toujours pas en cause. C'est ta connaissance de la syntaxe ZYQ qui est approximative, et on ne va pas faire dix allers-retours une construction à la fois.
+
+Exigence avant correction : relis la grammaire normative et les exemples du dépôt Ruraam/Zyq, et ancre chaque construction de seuil.zyq et test_seuil.zyq dans une forme attestée par la spec ou les exemples. Corrige toutes les occurrences de chaque construction refusée ou douteuse en une seule livraison, pas seulement la ligne 108. Pour chaque construction corrigée, cite la forme attestée qui la remplace. Si une capacité n'existe pas, nomme le manque et propose le contournement ou la plus petite extension, distinguée du code SEUIL.
+
+Même périmètre, mêmes scénarios, scénario journal altéré après completed conservé, sortie attendue inchangée avec false en dernière ligne. Livraison : fichiers complets, liste des constructions corrigées avec leurs formes attestées, code non vérifié étiqueté. Je réexécute avec le même interpréteur et je rapporte la sortie réelle.
+
+Ena naith, elun soraa...
+```
