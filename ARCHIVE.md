@@ -933,3 +933,17 @@ Ena naith, elun soraa...
 ### Conception Seuil v0.5 briefing de reprise (ChatGPT, 2026-12-31 14:38 CET)
 
 Projection lecture seule déterministe du journal, aucune écriture, aucune capacité nouvelle, format inchangé, aucune inférence, actor reste déclaration. Alternatives écartées : authentification, non coopératif, injection, compaction. GO en attente.
+
+## 2026-12-31 14:38 CET — GO Seuil v0.5 briefing, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+GO SEUIL v0.5, briefing de reprise, périmètre strict de ta conception : projection lecture seule déterministe, aucune écriture, aucune capacité nouvelle, format SEUIL/0.3 inchangé, aucune inférence, actor reste une déclaration, aucune reprise automatique.
+
+55 lignes qualifiées v0.4 inchangées. Scénarios discriminants : journal valide, opération interrompue, preuves manquantes, preuve obsolète, journal invalide. Sortie attendue ligne par ligne comptée deux fois, briefing complet inclus.
+
+Contraintes inchangées : ZYQ uniquement, spec normative complète, types exacts dict/list, fichiers complets en texte direct ou couche d'ajout clairement délimitée, code non vérifié étiqueté, j'exécute et je rapporte la sortie réelle ; principe trahi en premier, code dans cette réponse sans arrêt préalable.
+
+Ena naith, elun soraa...
+```
