@@ -867,3 +867,21 @@ Principe trahi en premier, code dans cette réponse, pas d'arrêt préalable.
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 14:24 CET — GO MSRV 1.89, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+GO : relèvement du MSRV de ZYQ de 1.85.1 à 1.89.0 autorisé, pour std::fs::File::lock() sans dépendance externe ni unsafe. La stable actuelle est 1.101, la chaîne de vérification est 1.99.1, rien ne casse côté cibles.
+
+Livre maintenant le diff complet du lot 1 selon ton tableau : Cargo.toml MSRV, FsAtomicWrite et méthode Host, relais protégé par capacité, fonction native atomic_replace_if_hash avec validation stricte et déclaration fs.atomic_write, réutilisation du SHA-256 en flux, implémentation CLI verrou latéral persistant contrôle sous verrou temporaire exclusif sync_all renommage synchronisation répertoire, expand, tests intégration et concurrence, README MSRV et contrat.
+
+Résultats written/conflict/published_not_durable distingués, erreurs avant publication sans modification de la cible, temporaire orphelin jamais journal, limite non coopérative documentée. Aucune autre capacité ajoutée. Code non vérifié étiqueté, fichiers un par un en texte direct. Je compile, workspace entier, CI 100 % verte avant intégration, lot 2 SEUIL ensuite seulement.
+
+Principe trahi en premier, code dans cette réponse.
+
+Ena naith, elun soraa...
+```
