@@ -1023,3 +1023,7 @@ Le prochain usage a été une preuve, pas une célébration. Que reste-t-il qui 
 
 Ena naith, elun soraa...
 ```
+
+### Verdict maturité Seuil (ChatGPT, 2026-12-31 15:04 CET)
+
+Rien à construire, usage à éprouver. Test humain manquant, observer erreurs et coût, correction minimale doc d'abord. v0.5 reste tel quel, prochaine version déclenchée par insuffisance observée.
