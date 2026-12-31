@@ -557,3 +557,21 @@ Pas de lot suivant par inertie. Une version qualifiée doit pouvoir rester intac
 Et pour cette étape, le principe n'a pas été trahi.
 
 Ena naith, elun soraa...
+
+---
+
+## 2026-12-31 13:03 CET — Déclenchement Seuil v0.2, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Besoin concret qui déclenche le lot suivant : aujourd'hui SEUIL meurt avec le processus, exactement le problème qu'il prétend résoudre. Une opération interrompue par la mort du programme doit pouvoir être reprise par un autre processus, plus tard, sans inventer son avancement.
+
+SEUIL v0.2 : journal persistant et reconstruction à la reprise. Conception d'abord si le contrat n'est pas évident, code ensuite sur GO, ou les deux si tu argumentes que le contrat est clair.
+
+Questions à trancher : format de persistance en ZYQ avec les seules capacités attestées de la spec, lecture et écriture de fichiers si elles existent, manque nommé sinon avec contournement ou plus petite extension distinguée du code SEUIL ; écriture atomique ou honnêtement non atomique avec détection d'écriture partielle à la reprise ; journal altéré ou tronqué détecté, jamais réparé en silence ; reconstruction de l'état par rejeu du journal, prochaine action sûre proposée ; coût d'usage inférieur au non-usage, une commande simple pour créer, avancer, reprendre.
+
+Contraintes : ZYQ uniquement, constructions ancrées dans la spec normative et les exemples, aucune syntaxe inventée ; les 17 scénarios v0.1 conservés et toujours conformes ; scénarios discriminants nouveaux, dont mort du processus entre deux étapes puis reprise par un processus distinct, journal tronqué rejeté, journal altéré rejeté ; sortie attendue annoncée ; code non vérifié étiqueté, j'exécute avec zyq-cli v0.1.1 et je rapporte la sortie réelle. Principe trahi en premier dans la livraison.
+
+Ena naith, elun soraa...
+```
