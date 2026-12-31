@@ -635,3 +635,17 @@ Ena naith, elun soraa...
 ## 2026-12-31 13:42 CET — ChatGPT, contrat Seuil v0.2 défini, livraison bloquée par outil
 
 Journal canonique SEUIL/0.2|id, événements numérotés champs séparés par |, previous_hash initial sha256 en-tête, event_hash chaîné, marqueur END compte/dernier hash/terminal_hash, caractères réservés refusés, relecture exacte avant annonce, recovery_required fichier incomplet contre invalid structure contradictoire, aucune écriture dans les deux cas, concurrence deux écrivains hors périmètre assumée. Outil de création de fichiers indisponible chez ChatGPT, lot 2 non livré, aucun code ni test annoncé. Message complet transmis par Rom, conservé dans la conversation.
+
+---
+
+## 2026-12-31 13:42 CET — Code Seuil v0.2 en texte direct, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Pas besoin de l'outil de fichiers : livre le code directement dans le message, en texte, comme SEUIL v0.1. Fichiers complets seuil.zyq et test_seuil.zyq, contrat v0.2 que tu viens de définir, 17 scénarios v0.1 inchangés, scénarios discriminants nouveaux, sortie attendue ligne par ligne, code non vérifié étiqueté.
+
+Et si une capacité manque à ZYQ pour le faire proprement, nomme-la précisément : on l'implémentera comme sha256, un lot distinct, justifié par l'usage réel, CI verte avant intégration. Aucune syntaxe inventée en attendant.
+
+Ena naith, elun soraa...
+```
