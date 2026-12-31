@@ -995,3 +995,7 @@ Ena naith, elun soraa...
 ### Protocole reprise par tiers (ChatGPT, 2026-12-31 14:57 CET)
 
 Personne ne connaissant pas Seuil, journal + brief + doc seuls, opération interrompue avec preuve valide/absente/périmée, aucune aide, restitution cinq questions. Échec : diagnostiquer contrat/doc/briefing/preuves avant fonctionnalité. Test non préparé pour réussir.
+
+### Kit test reprise tiers préparé (2026-12-31 14:58 CET)
+
+Opération interrompue deploy-backup, 3 preuves : backup valid, config mismatch, archive missing. Kit local third-party-test/ (journal, brief, questions), non publié pour ne pas préparer le test à réussir.
