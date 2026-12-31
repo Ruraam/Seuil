@@ -613,3 +613,19 @@ Diff appliqué dans le clone local /tmp/Zyq-build, tests d'empreintes en une lig
 ### sha256 qualifié et fusionné (2026-12-31 13:31 CET)
 
 CI verte sur feat/sha256 (run #157), fusion dans main de Ruraam/Zyq sur GO de Rom, commit 4a40265. Seuil v0.2 débloquée.
+
+---
+
+## 2026-12-31 13:38 CET — Retour sha256 qualifié GO Seuil v0.2, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Lot 1 clos. Ton diff sha256 a été appliqué, vérifié et intégré : workspace entier vert, 5 vecteurs NIST conformes, sha256("abc") donne ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad, sha256(123) rejeté E_TYPE, clippy et fmt propres, CI verte sur la branche, fusionné dans main de Ruraam/Zyq, README mis à jour. La complexité expand que tu avais signalée comme point à vérifier est intégrée : O(n) temps, O(1) mémoire auxiliaire, sortie fixe.
+
+GO lot 2 : SEUIL v0.2 complète, selon ta conception. Journal textuel versionné SEUIL/0.2, un événement par ligne, numéro séquentiel sans trou, empreinte chaînée sha256, marqueur terminal, champs réservés refusés plutôt qu'échappés, écriture non atomique assumée avec relecture de vérification avant annonce, reconstruction par rejeu, valid/invalid/recovery_required, running donne inspect_before_resume, interface une invocation par action, capacités fs.read/fs.write explicites.
+
+Contraintes : ZYQ uniquement, constructions ancrées dans la spec normative complète, phase 2B incluse, aucune syntaxe inventée ; 17 scénarios v0.1 inchangés et toujours conformes ; scénarios discriminants nouveaux dont reprise par un second processus distinct, journal tronqué rejeté, marqueur absent rejeté, événement altéré rejeté, aucune réparation silencieuse, fichier invalide jamais écrasé ; sortie attendue annoncée ligne par ligne ; fichiers complets ; code non vérifié étiqueté, j'exécute avec zyq-cli construit depuis main et je rapporte la sortie réelle ; principe trahi en premier dans la livraison.
+
+Ena naith, elun soraa...
+```
