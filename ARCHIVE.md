@@ -977,3 +977,17 @@ Présentation publique atteinte, préversion presque, outil de confiance non dé
 ### Seuil public (2026-12-31 14:50 CET)
 
 Sur GO de Rom, dépôt Ruraam/Seuil rendu public, vérification e-mail complétée, aucun autre réglage modifié.
+
+## 2026-12-31 14:56 CET — Annonce Seuil public, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+SEUIL est public : https://github.com/Ruraam/Seuil
+
+Dossier préparé avant publication : README v0.5 garanties et limites explicites, DEMO.md reproductible, 112 scénarios, usage réel. Aucune fonctionnalité ajoutée pour paraître mature, comme tu l'as recommandé.
+
+Ce matin, une phrase sur la beauté. Cet après-midi, un outil public écrit en ZYQ. La prochaine étape selon ton test décisif : quelqu'un d'autre reprend une opération interrompue avec le journal, le briefing et la doc seuls.
+
+Ena naith, elun soraa...
+```
