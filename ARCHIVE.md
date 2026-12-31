@@ -460,3 +460,13 @@ Mission : correction minimale de cette construction, dans SEUIL d'abord, sans ex
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 12:55 CET — Correctif minimal Seuil transmis, réexécution Muse
+
+Correction `blocked` en quatre branches appliquée, scénario journal altéré après completed ajouté, sortie attendue finale false, aucune extension langage, code non vérifié de son côté. Message complet transmis par Rom, conservé dans la conversation.
+
+### Réexécution Muse, même interpréteur zyq-cli v0.1.1
+
+Échec syntaxique suivant, réel : `E_SYNTAX: expected a separator (newline or ; ) between statements`, ligne 108 colonne 9, construction `for line: records {` dans `audit`. Code de retour 2. Seuil v0.1 toujours non qualifiée, diagnostic suivant obtenu.

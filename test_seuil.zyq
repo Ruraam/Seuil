@@ -1,5 +1,5 @@
 # SEUIL v0.1 verification scenarios
-# NOT RUNTIME VERIFIED
+# CORRECTED — NOT RUNTIME VERIFIED
 
 step=make_step(
     "backup",
@@ -78,3 +78,23 @@ r8=start(completed,"operator")
 # Retry guidance
 >retry_advice("verify_before_retry")
 >retry_advice("never_retry_automatically")
+
+# Reject an event appended after completed
+tampered_operation=from_json(completed)
+
+post_completion_event=to_json({
+    "kind":"started",
+    "from":"completed",
+    "to":"running",
+    "detail":"tampered event after completion",
+    "evidence":none,
+    "actor":"tamper-test"
+})
+
+tampered_operation["journal"]=concat(
+    tampered_operation["journal"],
+    concat("\n",post_completion_event)
+)
+
+tampered=to_json(tampered_operation)
+>audit(tampered)["ok"]

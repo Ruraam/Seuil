@@ -2,7 +2,7 @@
 # Operation model and state machine
 #
 # ZYQ syntax based on the normative language specification.
-# NOT RUNTIME VERIFIED.
+# CORRECTED — NOT RUNTIME VERIFIED.
 
 # ------------------------------------------------------------
 # STEP MODEL
@@ -70,12 +70,23 @@ valid_transition(kind, source, target)={
     }
 
     if kind=="blocked" {
-        return (
-            source=="planned" or
-            source=="running" or
-            source=="interrupted" or
-            source=="awaiting_verification"
-        ) and target=="blocked"
+        if source=="planned" {
+            return target=="blocked"
+        }
+
+        if source=="running" {
+            return target=="blocked"
+        }
+
+        if source=="interrupted" {
+            return target=="blocked"
+        }
+
+        if source=="awaiting_verification" {
+            return target=="blocked"
+        }
+
+        return false
     }
 
     return false
