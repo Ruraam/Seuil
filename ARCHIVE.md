@@ -490,3 +490,13 @@ Même périmètre, mêmes scénarios, scénario journal altéré après complete
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 12:59 CET — Révision syntaxique globale Seuil, exécution Muse
+
+Itération attestée `line: records`, retrait de `to_json`/`from_json` non normatifs, instantané dictionnaire avec journal liste, copie avant ajout. Message complet transmis par Rom, conservé dans la conversation.
+
+### Exécution réelle Muse, zyq-cli v0.1.1
+
+Sortie exacte, 17 lignes conformes à l'attendu, dernière ligne `false` pour le journal altéré après completed, code de retour 0. Seuil v0.1 qualifiée sur ses scénarios.

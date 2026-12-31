@@ -80,21 +80,18 @@ r8=start(completed,"operator")
 >retry_advice("never_retry_automatically")
 
 # Reject an event appended after completed
-tampered_operation=from_json(completed)
+tampered_operation=copy(completed)
+tampered_operation["journal"]=copy(completed["journal"])
 
-post_completion_event=to_json({
+post_completion_event={
     "kind":"started",
     "from":"completed",
     "to":"running",
     "detail":"tampered event after completion",
     "evidence":none,
     "actor":"tamper-test"
-})
+}
 
-tampered_operation["journal"]=concat(
-    tampered_operation["journal"],
-    concat("\n",post_completion_event)
-)
+append(tampered_operation["journal"],post_completion_event)
 
-tampered=to_json(tampered_operation)
->audit(tampered)["ok"]
+>audit(tampered_operation)["ok"]

@@ -1,7 +1,7 @@
 # SEUIL v0.1
 # Operation model and state machine
 #
-# ZYQ syntax based on the normative language specification.
+# ZYQ v1 documented syntax only.
 # CORRECTED — NOT RUNTIME VERIFIED.
 
 # ------------------------------------------------------------
@@ -23,21 +23,21 @@ make_step(id, action, retry_policy, requirements, expected_result)={
 # ------------------------------------------------------------
 
 new_operation(id, description, steps)={
-    event=to_json({
+    event={
         "kind":"created",
         "from":"none",
         "to":"planned",
         "detail":description,
         "evidence":none,
         "actor":"creator"
-    })
+    }
 
-    return to_json({
+    return {
         "id":id,
         "description":description,
         "steps":steps,
-        "journal":event
-    })
+        "journal":[event]
+    }
 }
 
 # ------------------------------------------------------------
@@ -97,17 +97,15 @@ valid_transition(kind, source, target)={
 # ------------------------------------------------------------
 
 audit(snapshot)={
-    operation=from_json(snapshot)
-    records=split(operation["journal"],"\n")
+    records=snapshot["journal"]
 
     current="none"
     valid=true
     refs=[]
     total=0
 
-    for line: records {
-        if len(line)>0 {
-            event=from_json(line)
+    line: records {
+        event=line
 
             if event["from"]!=current {
                 valid=false
@@ -145,7 +143,6 @@ audit(snapshot)={
                 current=event["to"]
                 total=total+1
             }
-        }
     }
 
     if total==0 {
@@ -198,26 +195,24 @@ move(snapshot, kind, target, detail, evidence, actor)={
         return failure("invalid_transition",current)
     }
 
-    operation=from_json(snapshot)
+    operation=copy(snapshot)
+    operation["journal"]=copy(snapshot["journal"])
 
-    event=to_json({
+    event={
         "kind":kind,
         "from":current,
         "to":target,
         "detail":detail,
         "evidence":evidence,
         "actor":actor
-    })
+    }
 
-    operation["journal"]=concat(
-        operation["journal"],
-        concat("\n",event)
-    )
+    append(operation["journal"],event)
 
     return {
         "ok":true,
         "state":target,
-        "snapshot":to_json(operation)
+        "snapshot":operation
     }
 }
 
@@ -274,18 +269,15 @@ block(snapshot, reason, actor)={
 # ------------------------------------------------------------
 
 has_evidence(snapshot, reference)={
-    operation=from_json(snapshot)
-    records=split(operation["journal"],"\n")
+    records=snapshot["journal"]
     found=false
 
-    for line: records {
-        if len(line)>0 {
-            event=from_json(line)
+    line: records {
+        event=line
 
-            if event["kind"]=="evidence" and
-               event["evidence"]==reference {
-                found=true
-            }
+        if event["kind"]=="evidence" and
+           event["evidence"]==reference {
+            found=true
         }
     }
 
@@ -351,17 +343,14 @@ verify(snapshot, reference, actor)={
 # ------------------------------------------------------------
 
 evidence_count(snapshot)={
-    operation=from_json(snapshot)
-    records=split(operation["journal"],"\n")
+    records=snapshot["journal"]
     total=0
 
-    for line: records {
-        if len(line)>0 {
-            event=from_json(line)
+    line: records {
+        event=line
 
-            if event["kind"]=="evidence" {
-                total=total+1
-            }
+        if event["kind"]=="evidence" {
+            total=total+1
         }
     }
 
