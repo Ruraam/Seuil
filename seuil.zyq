@@ -1,4 +1,4 @@
-# SEUIL v0.1
+# SEUIL v0.2
 # Operation model and state machine
 #
 # ZYQ v1 documented syntax only.
@@ -369,7 +369,7 @@ next_action(snapshot)={
     }
 
     if check["state"]=="running" {
-        return "continue_or_interrupt"
+        return "inspect_before_resume"
     }
 
     if check["state"]=="interrupted" {
@@ -413,4 +413,174 @@ retry_advice(policy)={
     }
 
     return "unknown_retry_policy"
+}
+
+field_ok(value)={
+    if contains(value,"|") { return false }
+    if contains(value,"\n") { return false }
+    if contains(value,"\r") { return false }
+    return true
+}
+steps_json_ok(value)={
+    if contains(value,"|") { return false }
+    if contains(value,"\\n") { return false }
+    if contains(value,"\\r") { return false }
+    return true
+}
+action_result(status, state, action, reason)={
+    return {"status":status,"state":state,"next_action":action,"reason":reason}
+}
+serialize_journal(operation)={
+    if not field_ok(operation["id"]) { return none }
+    steps_text=to_json(operation["steps"])
+    if not steps_json_ok(steps_text) { return none }
+    header=join(["SEUIL/0.2",operation["id"],steps_text],"|")
+    lines=[header]
+    records=operation["journal"]
+    previous_hash=sha256(header)
+    i:0..len(records)-1 {
+        event=records[i]
+        if not field_ok(event["kind"]) or not field_ok(event["from"]) or not field_ok(event["to"]) or not field_ok(event["detail"]) or not field_ok(event["actor"]) { return none }
+        evidence_text=""
+        if event["evidence"]!=none {
+            evidence_text=event["evidence"]
+            if not field_ok(evidence_text) { return none }
+        }
+        prefix=join([str(i+1),event["kind"],event["from"],event["to"],event["detail"],evidence_text,event["actor"],previous_hash],"|")
+        event_hash=sha256(prefix)
+        append(lines,concat(concat(prefix,"|"),event_hash))
+        previous_hash=event_hash
+    }
+    terminal_prefix=join(["END",str(len(records)),previous_hash],"|")
+    append(lines,concat(concat(terminal_prefix,"|"),sha256(terminal_prefix)))
+    return join(lines,"\n")
+}
+parse_journal(data)={
+    lines=split(data,"\n")
+    if len(lines)<3 { return action_result("recovery_required","unknown","inspect_only","journal_too_short_or_terminal_missing") }
+    header_parts=split(lines[0],"|")
+    if len(header_parts)!=3 { return action_result("invalid","unknown","inspect_only","invalid_header_field_count") }
+    if header_parts[0]!="SEUIL/0.2" { return action_result("invalid","unknown","inspect_only","unsupported_journal_version") }
+    if len(header_parts[1])==0 or not field_ok(header_parts[1]) { return action_result("invalid","unknown","inspect_only","invalid_operation_id") }
+    if not steps_json_ok(header_parts[2]) { return action_result("invalid","unknown","inspect_only","reserved_character_in_steps") }
+    steps=from_json(header_parts[2]) ?? none
+    if type(steps)!="list" { return action_result("invalid","unknown","inspect_only","invalid_steps_json") }
+    terminal_parts=split(lines[len(lines)-1],"|")
+    if len(terminal_parts)==0 or terminal_parts[0]!="END" { return action_result("recovery_required","unknown","inspect_only","terminal_marker_missing") }
+    if len(terminal_parts)<4 { return action_result("recovery_required","unknown","inspect_only","terminal_marker_truncated") }
+    if len(terminal_parts)>4 { return action_result("invalid","unknown","inspect_only","terminal_marker_field_count") }
+    if len(terminal_parts[3])<64 { return action_result("recovery_required","unknown","inspect_only","terminal_hash_truncated") }
+    if len(terminal_parts[3])!=64 { return action_result("invalid","unknown","inspect_only","terminal_hash_length") }
+    event_count=len(lines)-2
+    terminal_count=int(terminal_parts[1]) ?? -1
+    if terminal_count!=event_count or str(terminal_count)!=terminal_parts[1] { return action_result("invalid","unknown","inspect_only","terminal_event_count_mismatch") }
+    previous_hash=sha256(lines[0])
+    records=[]
+    i:1..len(lines)-2 {
+        parts=split(lines[i],"|")
+        if len(parts)!=9 { return action_result("invalid","unknown","inspect_only","event_field_count") }
+        sequence=int(parts[0]) ?? -1
+        if sequence!=i or str(sequence)!=parts[0] { return action_result("invalid","unknown","inspect_only","event_sequence_gap") }
+        if parts[7]!=previous_hash { return action_result("invalid","unknown","inspect_only","previous_hash_mismatch") }
+        if len(parts[8])<64 { return action_result("recovery_required","unknown","inspect_only","event_hash_truncated") }
+        if len(parts[8])!=64 { return action_result("invalid","unknown","inspect_only","event_hash_length") }
+        prefix=join([parts[0],parts[1],parts[2],parts[3],parts[4],parts[5],parts[6],parts[7]],"|")
+        if parts[8]!=sha256(prefix) { return action_result("invalid","unknown","inspect_only","event_hash_mismatch") }
+        evidence_value=none
+        if parts[5]!="" { evidence_value=parts[5] }
+        append(records,{"kind":parts[1],"from":parts[2],"to":parts[3],"detail":parts[4],"evidence":evidence_value,"actor":parts[6]})
+        previous_hash=parts[8]
+    }
+    if terminal_parts[2]!=previous_hash { return action_result("invalid","unknown","inspect_only","terminal_last_hash_mismatch") }
+    terminal_prefix=join(["END",terminal_parts[1],terminal_parts[2]],"|")
+    if terminal_parts[3]!=sha256(terminal_prefix) { return action_result("invalid","unknown","inspect_only","terminal_hash_mismatch") }
+    operation={"id":header_parts[1],"description":records[0]["detail"],"steps":steps,"journal":records}
+    checked=audit(operation)
+    if not checked["ok"] { return action_result("invalid","unknown","inspect_only","replay_rejected") }
+    return {"status":"valid","state":checked["state"],"next_action":next_action(operation),"reason":"journal_verified","operation":operation}
+}
+load_persistent(path)={
+    if not exists(path) { return action_result("invalid","unknown","inspect_only","journal_missing") }
+    return parse_journal(read(path))
+}
+write_verified(path, operation)={
+    data=serialize_journal(operation)
+    if data==none { return action_result("invalid","unknown","inspect_only","reserved_field_or_unserializable_steps") }
+    write(path,data)
+    readback=read(path)
+    if readback!=data { return action_result("recovery_required","unknown","inspect_only","write_readback_mismatch") }
+    checked=parse_journal(readback)
+    if checked["status"]!="valid" { return action_result(checked["status"],checked["state"],"inspect_only","readback_validation_failed") }
+    return action_result("valid",checked["state"],checked["next_action"],"write_verified")
+}
+create_persistent(path, id, description)={
+    if exists(path) { return action_result("refused","unknown","inspect_only","target_already_exists_never_overwritten") }
+    return write_verified(path,new_operation(id,description,[]))
+}
+persistent_move(path, kind, target, detail, evidence, actor)={
+    loaded=load_persistent(path)
+    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    moved=move(loaded["operation"],kind,target,detail,evidence,actor)
+    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    return write_verified(path,moved["snapshot"])
+}
+persistent_evidence(path, reference, observation, actor)={
+    loaded=load_persistent(path)
+    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    moved=record_evidence(loaded["operation"],reference,observation,actor)
+    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    return write_verified(path,moved["snapshot"])
+}
+persistent_verify(path, reference, actor)={
+    loaded=load_persistent(path)
+    if loaded["status"]!="valid" { return action_result(loaded["status"],loaded["state"],"inspect_only",loaded["reason"]) }
+    moved=verify(loaded["operation"],reference,actor)
+    if not moved["ok"] { return action_result("valid",loaded["state"],next_action(loaded["operation"]),moved["error"]) }
+    return write_verified(path,moved["snapshot"])
+}
+inspect_persistent(path)={ return load_persistent(path) }
+dispatch(argv)={
+    if len(argv)==0 { return none }
+    command=argv[0]
+    if command=="create" {
+        if len(argv)!=4 { return action_result("refused","unknown","inspect_only","usage_create_PATH_ID_DESCRIPTION") }
+        return create_persistent(argv[1],argv[2],argv[3])
+    }
+    if command=="inspect" or command=="resume" {
+        if len(argv)!=2 { return action_result("refused","unknown","inspect_only","usage_inspect_PATH") }
+        return inspect_persistent(argv[1])
+    }
+    if command=="start" {
+        if len(argv)!=3 { return action_result("refused","unknown","inspect_only","usage_start_PATH_ACTOR") }
+        return persistent_move(argv[1],"started","running","operator-authorized start",none,argv[2])
+    }
+    if command=="interrupt" {
+        if len(argv)!=3 { return action_result("refused","unknown","inspect_only","usage_interrupt_PATH_ACTOR") }
+        return persistent_move(argv[1],"interrupted","interrupted","operation interrupted",none,argv[2])
+    }
+    if command=="request-verification" {
+        if len(argv)!=3 { return action_result("refused","unknown","inspect_only","usage_request-verification_PATH_ACTOR") }
+        return persistent_move(argv[1],"verification_requested","awaiting_verification","verification requested",none,argv[2])
+    }
+    if command=="evidence" {
+        if len(argv)!=5 { return action_result("refused","unknown","inspect_only","usage_evidence_PATH_REF_OBSERVATION_ACTOR") }
+        return persistent_evidence(argv[1],argv[2],argv[3],argv[4])
+    }
+    if command=="verify" {
+        if len(argv)!=4 { return action_result("refused","unknown","inspect_only","usage_verify_PATH_REF_ACTOR") }
+        return persistent_verify(argv[1],argv[2],argv[3])
+    }
+    if command=="block" {
+        if len(argv)!=4 { return action_result("refused","unknown","inspect_only","usage_block_PATH_REASON_ACTOR") }
+        return persistent_move(argv[1],"blocked","blocked",argv[2],none,argv[3])
+    }
+    return action_result("refused","unknown","inspect_only","unknown_command")
+}
+cli_args=args()
+if len(cli_args)>0 {
+    result=dispatch(cli_args)
+    >result["status"]
+    >result["state"]
+    >result["next_action"]
+    >result["reason"]
 }

@@ -649,3 +649,15 @@ Et si une capacité manque à ZYQ pour le faire proprement, nomme-la préciséme
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 13:47 CET — Seuil v0.2 code transmis, exécution Muse
+
+Aucune extension ZYQ nécessaire, primitives attestées, limite import source concaténation. Message complet transmis par Rom, conservé dans la conversation.
+
+### Exécution réelle Muse, zyq-cli construit depuis main avec sha256
+
+27 lignes attendues, 26 conformes. Écart ligne 19 : `valid` au lieu de `recovery_required` pour le journal tronqué. Cause : la tranche `valid_data[0..len(valid_data)-1]` est inclusive en ZYQ, le fichier tronqué est identique à l'original, 339 octets des deux côtés. Le parseur n'est pas en cause, la fixture de test ne tronque rien.
+
+Test deux processus distincts conforme : create, start, resume par invocation distincte donnent valid/running/inspect_before_resume/journal_verified.

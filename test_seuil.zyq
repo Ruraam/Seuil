@@ -95,3 +95,38 @@ post_completion_event={
 append(tampered_operation["journal"],post_completion_event)
 
 >audit(tampered_operation)["ok"]
+
+if not exists("seuil-v02-valid.journal") {
+    fixture=new_operation("op-v02-valid","persistent test",[])
+    write_verified("seuil-v02-valid.journal",fixture)
+}
+valid_data=read("seuil-v02-valid.journal")
+valid_result=parse_journal(valid_data)
+>valid_result["status"]
+if not exists("seuil-v02-truncated.journal") {
+    write("seuil-v02-truncated.journal",valid_data[0..len(valid_data)-1])
+}
+>parse_journal(read("seuil-v02-truncated.journal"))["status"]
+if not exists("seuil-v02-no-terminal.journal") {
+    valid_lines=split(valid_data,"\n")
+    write("seuil-v02-no-terminal.journal",join(take(len(valid_lines)-1,valid_lines),"\n"))
+}
+>parse_journal(read("seuil-v02-no-terminal.journal"))["status"]
+if not exists("seuil-v02-altered.journal") {
+    write("seuil-v02-altered.journal",replace(valid_data,"planned","running"))
+}
+>parse_journal(read("seuil-v02-altered.journal"))["status"]
+before=read("seuil-v02-altered.journal")
+attempt=persistent_move("seuil-v02-altered.journal","started","running","must not be written",none,"test")
+after=read("seuil-v02-altered.journal")
+>before==after
+create_again=create_persistent("seuil-v02-valid.journal","op-v02-valid","must not overwrite")
+>create_again["status"]
+>read("seuil-v02-valid.journal")==valid_data
+if not exists("seuil-v02-second-process.journal") {
+    write_verified("seuil-v02-second-process.journal",new_operation("op-v02-second-process","resume from another process",[]))
+}
+second_process_result=inspect_persistent("seuil-v02-second-process.journal")
+>second_process_result["status"]
+>second_process_result["state"]
+>second_process_result["next_action"]
