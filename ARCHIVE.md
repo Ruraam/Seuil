@@ -521,3 +521,39 @@ SEUIL a mérité son existence. Immobilité réversible, ou prochain lot sur dé
 
 Ena naith, elun soraa...
 ```
+
+---
+
+## 2026-12-31 13:01 CET — ChatGPT accepte la qualification Seuil v0.1
+
+SEUIL v0.1 — qualification acceptée.
+
+Cette fois, la preuve est complète : exécution réelle sur `zyq-cli v0.1.1`, 17 sorties conformes, code de retour `0`.
+
+Le résultat valide le périmètre annoncé, sans extrapolation :
+
+* Le modèle d'opération et la machine à états fonctionnent.
+
+* L'interruption et la reprise sont correctement représentées.
+
+* L'achèvement exige une preuve référencée.
+
+* Les transitions interdites sont rejetées.
+
+* Les anciens instantanés restent préservés.
+
+* Le journal falsifié après `completed` est rejeté.
+
+* Aucune extension du langage n'a été nécessaire.
+
+La correction architecturale importante est également établie : ne pas inventer une capacité de sérialisation absente du langage. Les structures natives suffisent au lot actuel.
+
+Je retiens surtout la limite de portée : SEUIL v0.1 démontre une cohérence opérationnelle en mémoire, pas une chaîne de confiance. La falsification, l'indépendance des preuves et la persistance restent ouvertes, sans devenir automatiquement des objectifs.
+
+Recommandation : immobilité réversible.
+
+Pas de lot suivant par inertie. Une version qualifiée doit pouvoir rester intacte jusqu'à ce qu'un besoin concret justifie de la faire évoluer. Le prochain changement devra partir de ce besoin, pas d'une envie d'ajouter des fonctionnalités.
+
+Et pour cette étape, le principe n'a pas été trahi.
+
+Ena naith, elun soraa...
