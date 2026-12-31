@@ -909,6 +909,64 @@ persistent_v03(path,action,actor)={
     return publish_v03(path,loaded["base_hash"],serialize_journal_v03(moved["snapshot"]))
 }
 
+
+# v0.5 read-only resume briefing
+brief_field(key,value)={ return concat(concat(key,": "),to_json(value)) }
+brief_failure(status,reason)={
+    lines=["SEUIL/BRIEF/1"]
+    append(lines,brief_field("journal_status",status))
+    append(lines,brief_field("state","unknown"))
+    append(lines,brief_field("next_action","inspect_only"))
+    append(lines,brief_field("reason",reason))
+    return join(lines,"\n")
+}
+brief_recorded_proof(operation,proof_id)={
+    recorded="unknown"
+    line: operation["journal"] {
+        if line["evidence"]==proof_id {
+            if line["kind"]=="proof_valid" { recorded="proof_valid" }
+            if line["kind"]=="proof_missing" { recorded="proof_missing" }
+            if line["kind"]=="proof_unreadable" { recorded="proof_unreadable" }
+            if line["kind"]=="proof_mismatch" { recorded="proof_mismatch" }
+        }
+    }
+    return recorded
+}
+brief_operation(parsed)={
+    if parsed["status"]!="valid" { return brief_failure(parsed["status"],parsed["reason"]) }
+    operation=parsed["operation"]
+    records=operation["journal"]
+    last=records[len(records)-1]
+    proofs=[]
+    if "proofs" in operation { proofs=operation["proofs"] }
+    lines=["SEUIL/BRIEF/1"]
+    append(lines,brief_field("journal_status","valid"))
+    append(lines,brief_field("operation",operation["id"]))
+    append(lines,brief_field("state",parsed["state"]))
+    append(lines,brief_field("next_action",parsed["next_action"]))
+    append(lines,brief_field("last_event",last["kind"]))
+    append(lines,brief_field("actor_semantics","declaration_only"))
+    append(lines,brief_field("actor_declaration",last["actor"]))
+    append(lines,brief_field("event_count",len(records)))
+    append(lines,brief_field("proof_count",len(proofs)))
+    if len(proofs)>0 {
+        i:0..len(proofs)-1 {
+            proof=proofs[i]
+            prefix=concat("proof.",str(i+1))
+            append(lines,brief_field(concat(prefix,".id"),proof["id"]))
+            append(lines,brief_field(concat(prefix,".recorded"),brief_recorded_proof(operation,proof["id"])))
+            append(lines,brief_field(concat(prefix,".current"),observe_file_proof(proof)["kind"]))
+        }
+    }
+    return join(lines,"\n")
+}
+brief_persistent(path)={
+    if not exists(path) { return brief_failure("invalid","journal_missing") }
+    raw=read(path) ?? none
+    if raw==none { return brief_failure("recovery_required","journal_unreadable") }
+    return brief_operation(parse_journal_dispatch(raw))
+}
+
 # ============================================================
 # CLI
 # ============================================================
@@ -916,6 +974,10 @@ persistent_v03(path,action,actor)={
 dispatch(argv)={
     if len(argv)==0 { return none }
     command=argv[0]
+    if command=="brief" {
+        if len(argv)!=2 { return brief_failure("refused","usage_brief_PATH") }
+        return brief_persistent(argv[1])
+    }
 
     if command=="create" {
         if len(argv)!=4 { return action_result("refused","unknown","inspect_only","usage_create_PATH_ID_DESCRIPTION") }
@@ -984,8 +1046,12 @@ dispatch(argv)={
 cli_args=args()
 if len(cli_args)>0 {
     result=dispatch(cli_args)
-    >result["status"]
-    >result["state"]
-    >result["next_action"]
-    >result["reason"]
+    if cli_args[0]=="brief" {
+        >result
+    } else {
+        >result["status"]
+        >result["state"]
+        >result["next_action"]
+        >result["reason"]
+    }
 }

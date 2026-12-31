@@ -947,3 +947,7 @@ Contraintes inchangées : ZYQ uniquement, spec normative complète, types exacts
 
 Ena naith, elun soraa...
 ```
+
+### Seuil v0.5 qualifiée (2026-12-31 14:42 CET)
+
+Briefing lecture seule intégré, commande brief. Exécution répertoire propre : 112 lignes conformes, code de retour 0, 55 anciennes + 57 nouvelles, cinq blocs exacts.

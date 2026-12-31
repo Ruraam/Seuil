@@ -253,3 +253,36 @@ v04_old=read(v04_path)
 >parse_journal_v02(valid_data)["status"]
 >parse_journal_dispatch(read(v04_path))["status"]
 >split(read(v04_path),"\n")[0][0..8]
+
+# v0.5 briefing scenarios
+brief_valid_path="seuil-v05-valid.journal"
+brief_valid_proof_path="seuil-v05-valid-proof.bin"
+write(brief_valid_proof_path,"brief-proof-valid")
+brief_valid_digest=sha256("brief-proof-valid")
+brief_valid_proofs=[{"id":"backup-file","path":brief_valid_proof_path,"expected":brief_valid_digest}]
+brief_valid_operation=new_operation_v03("brief-valid","valid briefing fixture",[],brief_valid_proofs)
+write(brief_valid_path,serialize_journal_v03(brief_valid_operation))
+>brief_persistent(brief_valid_path)
+brief_interrupted_path="seuil-v05-interrupted.journal"
+brief_running=start_v03(brief_valid_operation,"operator")["snapshot"]
+brief_interrupted=interrupt_v03(brief_running,"operator")["snapshot"]
+write(brief_interrupted_path,serialize_journal_v03(brief_interrupted))
+>brief_persistent(brief_interrupted_path)
+brief_missing_path="seuil-v05-missing.journal"
+brief_missing_proofs=[{"id":"missing-backup","path":"seuil-v05-absent-proof.bin","expected":brief_valid_digest}]
+brief_missing_operation=new_operation_v03("brief-missing","missing proof fixture",[],brief_missing_proofs)
+write(brief_missing_path,serialize_journal_v03(brief_missing_operation))
+>brief_persistent(brief_missing_path)
+brief_stale_path="seuil-v05-stale.journal"
+brief_stale_proof_path="seuil-v05-stale-proof.bin"
+write(brief_stale_proof_path,"brief-proof-original")
+brief_stale_digest=sha256("brief-proof-original")
+brief_stale_proofs=[{"id":"stale-backup","path":brief_stale_proof_path,"expected":brief_stale_digest}]
+brief_stale_operation=new_operation_v03("brief-stale","stale proof fixture",[],brief_stale_proofs)
+brief_stale_registered=register_proofs_v03(brief_stale_operation,"operator")["snapshot"]
+write(brief_stale_proof_path,"brief-proof-changed")
+write(brief_stale_path,serialize_journal_v03(brief_stale_registered))
+>brief_persistent(brief_stale_path)
+brief_invalid_path="seuil-v05-invalid.journal"
+write(brief_invalid_path,replace(serialize_journal_v03(brief_valid_operation),"SEUIL/0.3","SEUIL/0.9"))
+>brief_persistent(brief_invalid_path)
