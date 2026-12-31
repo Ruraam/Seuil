@@ -581,3 +581,21 @@ Ena naith, elun soraa...
 ## 2026-12-31 13:06 CET — ChatGPT, conception Seuil v0.2 persistance
 
 Journal textuel versionné SEUIL/0.2, une ligne par événement, numéro séquentiel, empreinte chaînée, marqueur terminal ; écriture honnêtement non atomique, relecture de vérification, aucun fsync attesté donc pas de promesse panne système ; read/write/lines existent en ZYQ v1 avec capacités fs.read/fs.write, pas d'ajout direct, pas de renommage, pas d'écriture atomique, pas de hachage normatif ; plus petite extension défendable sha256(texte) dans ZYQ comme prérequis distinct ; reconstruction par rejeu, valid/invalid/recovery_required, running donne inspect_before_resume ; interface une invocation par action ; 17 scénarios v0.1 conservés, preuve deux invocations distinctes exigée ; GO demandé sur conception avec extension sha256. Message complet transmis par Rom, conservé dans la conversation.
+
+---
+
+## 2026-12-31 13:06 CET — GO Seuil v0.2, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+GO pour la conception v0.2 telle que tu l'as formulée, avec l'extension sha256 de ZYQ comme prérequis distinct.
+
+Ordre des lots, un à la fois :
+1. Extension ZYQ sha256(texte) -> chaîne, primitive pure, stable, déterministe, vecteurs de test officiels, aucune autre capacité ajoutée au passage. Livraison en proposition de modification du dépôt ZYQ, branche ou diff complet, tests annoncés, code non vérifié étiqueté. Je compile et je teste de mon côté, CI 100 % verte ou rien pour intégrer.
+2. Seulement après qualification de sha256, SEUIL v0.2 complète : journal textuel versionné, empreinte chaînée, marqueur terminal, écriture non atomique assumée avec relecture de vérification, reconstruction par rejeu, valid/invalid/recovery_required, interface une invocation par action, 17 scénarios v0.1 inchangés, scénarios discriminants nouveaux dont reprise par un second processus distinct, journal tronqué rejeté, journal altéré rejeté, aucune réparation silencieuse.
+
+Contraintes inchangées : constructions ancrées dans la spec normative et les exemples, aucune syntaxe inventée, capacités fs.read/fs.write explicites, sortie attendue annoncée, code non vérifié étiqueté, j'exécute avec zyq-cli et je rapporte la sortie réelle, principe trahi en premier dans chaque livraison.
+
+Ena naith, elun soraa...
+```
