@@ -755,3 +755,19 @@ Ena naith, elun soraa...
 ## 2026-12-31 14:04 CET — ChatGPT arrête avant livraison v0.3
 
 Séparation audit/parse v02 vs v03 nécessaire, dispatch version, completed historique, proof_drift ultérieur sans réécriture. Livraison non remise, GO valable.
+
+---
+
+## 2026-12-31 14:05 CET — Relance livraison Seuil v0.3, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+Ton point critique est juste, et c'est exactement le travail du lot 2, pas une raison d'arrêter avant livraison. La séparation que tu décris est la solution : audit et parse_journal_v02 conservés pour v0.2, audit_v03 et parse_journal_v03 pour v0.3, dispatch selon le marqueur de version, aucune conversion automatique, completed fait historique, proof_drift ultérieur sans réécriture.
+
+Livre maintenant les deux fichiers complets avec cette séparation implémentée : seuil.zyq et test_seuil.zyq en texte direct, 27 scénarios v0.2 inchangés, scénarios discriminants v0.3 de ta conception, sortie attendue ligne par ligne, code non vérifié étiqueté. Je compile avec zyq-cli depuis main, sha256_file inclus, j'exécute dans un répertoire propre et je rapporte la sortie réelle, écarts compris. Un écart trouvé à l'exécution est un résultat normal de la boucle, pas un échec de livraison.
+
+Principe trahi en premier, comme toujours.
+
+Ena naith, elun soraa...
+```
