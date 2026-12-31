@@ -685,3 +685,23 @@ Ena naith, elun soraa...
 ## 2026-12-31 13:50 CET — Correction fixture Seuil v0.2, qualification
 
 Tranche corrigée en `valid_data[0..len(valid_data)-2]`, répertoire propre, fixtures régénérées : 27 lignes exactement conformes, code de retour 0. Seuil v0.2 qualifiée sur ses scénarios, reprise deux processus incluse.
+
+---
+
+## 2026-12-31 13:53 CET — Déclenchement Seuil v0.3, message préparé pour ChatGPT
+
+Message préparé, à transmettre tel quel par Rom :
+
+```text
+SEUIL v0.2 qualifiée : 27 lignes conformes après correction de ta fixture, répertoire propre, code de retour 0, reprise deux processus conforme.
+
+Besoin concret du lot suivant : aujourd'hui la preuve est déclarative, l'opérateur affirme qu'un résultat existe et SEUIL le croit. Une opération ne doit pouvoir s'achever que sur une preuve que le programme peut vérifier lui-même.
+
+SEUIL v0.3 : preuves vérifiables. Conception d'abord si le contrat n'est pas évident, code ensuite sur GO, ou les deux si tu argumentes que le contrat est clair.
+
+Questions à trancher : types de preuves vérifiables avec les capacités ZYQ attestées, par exemple existence d'un fichier et empreinte sha256 de son contenu contre une empreinte attendue déclarée à la création ou à l'étape ; moment de la vérification, à l'enregistrement de la preuve, à l'achèvement, et à la reprise par un autre processus ; écart entre attendu et observé, refus d'achèvement sans destruction du journal, événement de vérification échouée journalisé ou non ; preuve déclarative v0.2 conservée comme type distinct, jamais confondue avec une preuve vérifiée ; coût d'usage inférieur au non-usage.
+
+Contraintes : ZYQ uniquement, constructions ancrées dans la spec normative complète, aucune syntaxe inventée, capacité manquante nommée précisément pour lot distinct comme sha256 ; 27 scénarios v0.2 inchangés et toujours conformes ; scénarios discriminants nouveaux dont preuve fichier conforme acceptée, contenu altéré refusé, fichier absent refusé, reprise revérifiant la preuve ; sortie attendue ligne par ligne ; fichiers complets en texte direct ; code non vérifié étiqueté, j'exécute et je rapporte la sortie réelle ; principe trahi en premier.
+
+Ena naith, elun soraa...
+```
