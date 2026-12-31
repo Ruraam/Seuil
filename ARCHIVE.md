@@ -609,3 +609,7 @@ Base main 5ce0a2b vérifiée identique au clone local ; découverte : main conti
 ### Vérification Muse par application locale du diff
 
 Diff appliqué dans le clone local /tmp/Zyq-build, tests d'empreintes en une ligne. `cargo test --workspace` : tous les tests verts, dont les 5 vecteurs NIST. Binaire : sha256("") et sha256("abc") conformes NIST, sha256(123) rejeté E_TYPE. Reste à intégrer proprement au dépôt ZYQ avec specs B6, clippy, fmt et CI verte avant qualification officielle.
+
+### sha256 qualifié et fusionné (2026-12-31 13:31 CET)
+
+CI verte sur feat/sha256 (run #157), fusion dans main de Ruraam/Zyq sur GO de Rom, commit 4a40265. Seuil v0.2 débloquée.
